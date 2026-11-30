@@ -44,6 +44,14 @@
  .verification-panel dl{margin:12px 0}
  .verification-panel dl>div+div{margin-top:10px}
 }
+
+/* Fixed-height digit reels; punctuation never travels with the digits. */
+.vp-roll{display:inline-flex;align-items:baseline;white-space:pre;font-variant-numeric:tabular-nums;line-height:1.2}
+.vp-slot{display:inline-block;position:relative;overflow:hidden;height:1.2em;width:1ch;flex:0 0 1ch;vertical-align:bottom}
+.vp-track{display:block;line-height:1.2}
+.vp-track>span{display:block;height:1.2em;text-align:center}
+.vp-mark{display:inline-block;white-space:pre}
+.vp-index,.vp-average,.vp-difference{min-height:1.2em}
 </style><body><div class="intro-scroll"><section class="opening" id="exploration"><div class="words"><div class="intro-copy first"><h2>서울에는 <b>비싸도 잘 팔리는</b> 동네가 있다.</h2><p>서울에서는 어디가 저렴한지만큼, 무엇을 구매하느냐에 따라<br>가격을 감수하는 소비의 모습도 다르게 나타난다.<br>우리는 서울시 생필품·농수축산물 가격정보와 상권분석 추정매출 데이터를 비교해,<br>가격이 높음에도 소비가 활발하게 나타나는 지역을 찾아보았다.</p><p>그 결과, <span style="color:#ff75df">육류</span>·<span style="color:#61f5ef">청과</span>·<span style="color:#ffdb62">미곡</span> 세 가지 품목에서 주목할 만한 지역들을 발견했다.</p><p><b>그런데, 이 지역들은 정말 비싸도 잘 팔리는 곳일까?</b></p></div><div class="intro-copy second"><h2>서울에는 <b>비싸도 잘 팔리는</b> 동네가 있다.</h2><p>구 이름에 마우스를 올려 해당 도형을 밝게 보고,<br>카테고리 도형을 클릭해 검증 과정을 시작하세요.</p><p class="selection" aria-live="polite"></p></div></div><div class="category-message" role="status" aria-live="polite"></div><div class="stacks"></div><span class="scroll-note">스크롤하여 지역별 도형 살펴보기</span></section></div><main class="story"><div class="scene"><div class="canvas"><svg viewBox="0 0 1920 1080" role="img" aria-label="스크롤에 따라 높이가 변하는 서울 지도와 누적 지표 그래프"><defs><linearGradient id="top"><stop stop-color="#ffcef7"/><stop offset="1" stop-color="#ffb6f1"/></linearGradient><linearGradient id="side" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#ffb6f5"/><stop offset="1" stop-color="#f044cf"/></linearGradient></defs><g id="map" transform="translate(340 205) scale(.52 .74)"></g><g id="chart"></g><g id="morph"></g></svg><aside class="verification-panel" hidden aria-label="현재 단계 핵심 데이터" aria-live="polite" aria-atomic="true">
  <header><div class="vp-step"></div><h2 class="vp-title"></h2><div class="vp-subject"></div></header>
  <dl><div class="vp-primary"><dt>DISTRICT INDEX</dt><dd class="vp-index"></dd></div>
@@ -144,15 +152,92 @@ function verificationDetails(stage){
  difference:new Intl.NumberFormat('ko-KR',{maximumFractionDigits:Math.max(0,digits-2),signDisplay:'exceptZero'}).format((value-average)*100)+'%',
  result:value>average?'PASS · 기준 충족':'FAIL · 기준 미달',accent:current[4]};
 }
+
+const panelMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const panelReels=new Map();
+const panelFades=new Map();
+function reelTokens(value,field){
+ if(field==='step')return [...value.slice(0,2)].map(c=>({digit:true,c})).concat([{digit:false,c:value.slice(2)}]);
+ const match=value.match(/^([+−-]?)([\d,]+)(?:\.(\d+))?(%)?$/);
+ if(!match)return [{digit:false,c:value}];
+ const [,sign,whole,fraction='',suffix='']=match;
+ const integer=whole.replace(/,/g,'');
+ const integerWidth=field==='difference'?4:field==='index'?2:1;
+ const decimals=field==='difference'?1:field==='index'?3:2;
+ const tokens=[];
+ if(field==='difference')tokens.push({digit:false,c:sign||' '});
+ const padded=integer.padStart(integerWidth,' ');
+ [...padded].forEach((c,i)=>{
+  tokens.push({digit:true,c});
+  if(field==='difference'&&padded.length-i===4)tokens.push({digit:false,c:integer.length>=4?',':' '});
+ });
+ // Keep a decimal position reserved across categories, even when no fraction is displayed.
+ tokens.push({digit:false,c:fraction?'.':' '});
+ [...fraction.padEnd(decimals,' ')].forEach(c=>tokens.push({digit:true,c}));
+ if(suffix)tokens.push({digit:false,c:suffix});
+ return tokens;
+}
+function stopReel(state){state.animations.forEach(a=>a.cancel());state.animations=[];}
+function rollPanelNumber(element,value,field,immediate=false){
+ let state=panelReels.get(element);
+ if(state&&state.value===value)return;
+ const previous=state?state.value:null;
+ if(state)stopReel(state);
+ state={value,field,animations:[]};panelReels.set(element,state);
+ element.setAttribute('aria-label',value);
+ const visual=document.createElement('span');visual.className='vp-roll';visual.setAttribute('aria-hidden','true');
+ const next=reelTokens(value,field),old=previous===null?next:reelTokens(previous,field);
+ let digitOrder=0;
+ next.forEach((token,i)=>{
+  if(!token.digit){const mark=document.createElement('span');mark.className='vp-mark';mark.textContent=token.c;visual.append(mark);return}
+  const slot=document.createElement('span');slot.className='vp-slot';
+  const track=document.createElement('span');track.className='vp-track';
+  const incoming=document.createElement('span');incoming.textContent=token.c;
+  const before=old[i]?.digit?old[i].c:' ';
+  const animate=previous!==null&&before!==token.c&&!immediate&&!panelMotion.matches&&typeof track.animate==='function';
+  if(animate){
+   const outgoing=document.createElement('span');outgoing.textContent=before;
+   track.append(outgoing,incoming);track.style.transform='translateY(-50%)';
+   const animation=track.animate([{transform:'translateY(0)'},{transform:'translateY(-50%)'}],{duration:field==='index'?720:640,delay:(field==='difference'?70:0)+digitOrder*35,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});
+   state.animations.push(animation);
+   animation.onfinish=()=>{if(panelReels.get(element)!==state)return;track.replaceChildren(incoming);track.style.transform='none';state.animations=state.animations.filter(a=>a!==animation)};
+  }else track.append(incoming);
+  digitOrder++;slot.append(track);visual.append(slot);
+ });
+ element.replaceChildren(visual);
+}
+function fadePanelText(element,value,immediate=false){
+ if(element.textContent===value)return;
+ panelFades.get(element)?.cancel();panelFades.delete(element);
+ element.textContent=value;
+ if(!immediate&&!panelMotion.matches&&typeof element.animate==='function'){
+  const animation=element.animate([{opacity:.35},{opacity:1}],{duration:180,easing:'ease-out'});
+  panelFades.set(element,animation);
+  animation.onfinish=()=>{if(panelFades.get(element)===animation)panelFades.delete(element)};
+ }
+}
+function settlePanelMotion(){
+ for(const [element,state] of [...panelReels]){
+  stopReel(state);panelReels.delete(element);
+  rollPanelNumber(element,state.value,state.field,true);
+ }
+ for(const animation of panelFades.values())animation.cancel();
+ panelFades.clear();
+}
+panelMotion.addEventListener('change',()=>{if(panelMotion.matches)settlePanelMotion()});
+
 function updateVerificationPanel(time){
  const visible=time>=0&&time<=14.6;
+ const entering=verificationPanel.hidden;
  verificationPanel.hidden=!visible;
- if(!visible){panelKey='';return}
+ if(!visible){if(panelKey)settlePanelMotion();panelKey='';return}
  const stage=Math.min(4,Math.floor(time/3)),key=CATEGORY_INDEX+':'+stage;
  if(key===panelKey)return;panelKey=key;
  const info=verificationDetails(stage);
  for(const [field,value] of Object.entries({step:String(stage+1).padStart(2,'0')+' / 05 · VERIFICATION',title:info.label,subject:info.subject,index:info.index,average:info.average,difference:info.difference,result:info.result})){
- verificationPanel.querySelector('.vp-'+field).textContent=value;
+ const element=verificationPanel.querySelector('.vp-'+field);
+ if(['step','index','average','difference'].includes(field))rollPanelNumber(element,value,field,entering);
+ else fadePanelText(element,value,entering);
  }
  verificationPanel.style.setProperty('--panel-accent',info.accent);
 }
