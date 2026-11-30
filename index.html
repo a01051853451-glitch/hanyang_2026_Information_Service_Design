@@ -52,12 +52,34 @@
 .vp-track>span{display:block;height:1.2em;text-align:center}
 .vp-mark{display:inline-block;white-space:pre}
 .vp-index,.vp-average,.vp-difference{min-height:1.2em}
+
+/* One left edge, compact punctuation and a quiet separator. */
+.verification-panel,.verification-panel header,.verification-panel dl,.verification-panel dd{text-align:left}
+.vp-roll{justify-content:flex-start;gap:0;max-width:100%;white-space:pre}
+.vp-slot,.vp-mark{margin:0;padding:0}
+.vp-track>span{text-align:left}
+.vp-mark{flex:0 0 auto}
+.canvas:has(.verification-panel:not([hidden]))::after{content:"";position:absolute;left:18.5%;top:16%;bottom:12%;width:1px;background:rgba(255,255,255,.2);pointer-events:none}
+.verification-panel .vp-source{margin-top:32px;font-size:clamp(10px,.58cqw,11px);line-height:1.55;color:rgba(220,220,220,.55);overflow-wrap:anywhere;word-break:keep-all;white-space:normal}
+@media(max-width:650px){
+ .canvas:has(.verification-panel:not([hidden]))::after{left:29%;top:38%;bottom:12%}
+ .verification-panel .vp-source{margin-top:16px;font-size:10px;line-height:1.4}
+}
+@media(max-width:650px) and (max-height:700px){
+ .verification-panel{top:36%}
+ .verification-panel dl{margin:10px 0}
+ .verification-panel dl>div+div{margin-top:10px}
+}
+@media(max-height:500px) and (min-width:651px){
+ .verification-panel .vp-source{margin-top:14px;font-size:10px;line-height:1.3}
+ .canvas:has(.verification-panel:not([hidden]))::after{top:8%;bottom:8%}
+}
 </style><body><div class="intro-scroll"><section class="opening" id="exploration"><div class="words"><div class="intro-copy first"><h2>서울에는 <b>비싸도 잘 팔리는</b> 동네가 있다.</h2><p>서울에서는 어디가 저렴한지만큼, 무엇을 구매하느냐에 따라<br>가격을 감수하는 소비의 모습도 다르게 나타난다.<br>우리는 서울시 생필품·농수축산물 가격정보와 상권분석 추정매출 데이터를 비교해,<br>가격이 높음에도 소비가 활발하게 나타나는 지역을 찾아보았다.</p><p>그 결과, <span style="color:#ff75df">육류</span>·<span style="color:#61f5ef">청과</span>·<span style="color:#ffdb62">미곡</span> 세 가지 품목에서 주목할 만한 지역들을 발견했다.</p><p><b>그런데, 이 지역들은 정말 비싸도 잘 팔리는 곳일까?</b></p></div><div class="intro-copy second"><h2>서울에는 <b>비싸도 잘 팔리는</b> 동네가 있다.</h2><p>구 이름에 마우스를 올려 해당 도형을 밝게 보고,<br>카테고리 도형을 클릭해 검증 과정을 시작하세요.</p><p class="selection" aria-live="polite"></p></div></div><div class="category-message" role="status" aria-live="polite"></div><div class="stacks"></div><span class="scroll-note">스크롤하여 지역별 도형 살펴보기</span></section></div><main class="story"><div class="scene"><div class="canvas"><svg viewBox="0 0 1920 1080" role="img" aria-label="스크롤에 따라 높이가 변하는 서울 지도와 누적 지표 그래프"><defs><linearGradient id="top"><stop stop-color="#ffcef7"/><stop offset="1" stop-color="#ffb6f1"/></linearGradient><linearGradient id="side" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#ffb6f5"/><stop offset="1" stop-color="#f044cf"/></linearGradient></defs><g id="map" transform="translate(340 205) scale(.52 .74)"></g><g id="chart"></g><g id="morph"></g></svg><aside class="verification-panel" hidden aria-label="현재 단계 핵심 데이터" aria-live="polite" aria-atomic="true">
  <header><div class="vp-step"></div><h2 class="vp-title"></h2><div class="vp-subject"></div></header>
  <dl><div class="vp-primary"><dt>DISTRICT INDEX</dt><dd class="vp-index"></dd></div>
  <div><dt>SEOUL AVG.</dt><dd class="vp-average"></dd></div>
  <div><dt>VS. SEOUL AVERAGE</dt><dd class="vp-difference"></dd></div></dl>
- <div class="vp-result"></div>
+ <div class="vp-result"></div><div class="vp-source"></div>
 </aside><div class="copy"><div class="story-subject" style="font-size:14px;margin-bottom:12px">육류 · 금천구</div><h1></h1><p></p></div><div class="copy baseline-copy"><h1>서울의 소비를 다섯 가지 기준으로 살펴보다.</h1><p>가격과 소비 사이의 관계를 확인하기 위해 서울 25개 자치구의 소비 관련 데이터를 수집했습니다.
 
 서로 다른 단위의 데이터를 비교할 수 있도록 각 지표의 서울 평균을 1로 설정하고,
@@ -143,6 +165,7 @@ renderStack(CATEGORY_INDEX,meatX,width,count);if(greenCount>0)renderStack(order[
 }
 
 const VERIFICATION_FIELDS=['가격지수','총소비지수','유동인구 보정 소비지수','소득보정 소비지수','점포당 매출지수'];
+const VERIFICATION_SOURCES=["SOURCE · 서울시 생필품·농수축산물 가격정보 (2024)","SOURCE · 서울시 상권분석서비스 추정매출","SOURCE · 서울시 길단위 유동인구 / 상권분석 추정매출","SOURCE · 자치구별 평균소득월액 / 상권분석 추정매출","SOURCE · 서울시 상권분석서비스 추정매출 / 점포 수"];
 const verificationPanel=document.querySelector('.verification-panel');
 let panelKey='';
 function verificationDetails(stage){
@@ -157,25 +180,12 @@ const panelMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const panelReels=new Map();
 const panelFades=new Map();
 function reelTokens(value,field){
- if(field==='step')return [...value.slice(0,2)].map(c=>({digit:true,c})).concat([{digit:false,c:value.slice(2)}]);
- const match=value.match(/^([+−-]?)([\d,]+)(?:\.(\d+))?(%)?$/);
- if(!match)return [{digit:false,c:value}];
- const [,sign,whole,fraction='',suffix='']=match;
- const integer=whole.replace(/,/g,'');
- const integerWidth=field==='difference'?4:field==='index'?2:1;
- const decimals=field==='difference'?1:field==='index'?3:2;
- const tokens=[];
- if(field==='difference')tokens.push({digit:false,c:sign||' '});
- const padded=integer.padStart(integerWidth,' ');
- [...padded].forEach((c,i)=>{
-  tokens.push({digit:true,c});
-  if(field==='difference'&&padded.length-i===4)tokens.push({digit:false,c:integer.length>=4?',':' '});
- });
- // Keep a decimal position reserved across categories, even when no fraction is displayed.
- tokens.push({digit:false,c:fraction?'.':' '});
- [...fraction.padEnd(decimals,' ')].forEach(c=>tokens.push({digit:true,c}));
- if(suffix)tokens.push({digit:false,c:suffix});
- return tokens;
+ if(field==='step')return [...value.slice(0,2)].map((c,i)=>({digit:true,c,key:'step'+i})).concat([{digit:false,c:value.slice(2)}]);
+ const decimal=value.indexOf('.');
+ const integerEnd=decimal<0?value.replace(/%$/,'').length:decimal;
+ let integerPlace=[...value.slice(0,integerEnd)].filter(c=>/\d/.test(c)).length;
+ let fractionPlace=0;
+ return [...value].map((c,i)=>/\d/.test(c)?{digit:true,c,key:i<integerEnd?'int'+(--integerPlace):'frac'+(fractionPlace++)}:{digit:false,c});
 }
 function stopReel(state){state.animations.forEach(a=>a.cancel());state.animations=[];}
 function rollPanelNumber(element,value,field,immediate=false){
@@ -193,7 +203,7 @@ function rollPanelNumber(element,value,field,immediate=false){
   const slot=document.createElement('span');slot.className='vp-slot';
   const track=document.createElement('span');track.className='vp-track';
   const incoming=document.createElement('span');incoming.textContent=token.c;
-  const before=old[i]?.digit?old[i].c:' ';
+  const before=old.find(t=>t.digit&&t.key===token.key)?.c||' ';
   const animate=previous!==null&&before!==token.c&&!immediate&&!panelMotion.matches&&typeof track.animate==='function';
   if(animate){
    const outgoing=document.createElement('span');outgoing.textContent=before;
@@ -234,7 +244,7 @@ function updateVerificationPanel(time){
  const stage=Math.min(4,Math.floor(time/3)),key=CATEGORY_INDEX+':'+stage;
  if(key===panelKey)return;panelKey=key;
  const info=verificationDetails(stage);
- for(const [field,value] of Object.entries({step:String(stage+1).padStart(2,'0')+' / 05 · VERIFICATION',title:info.label,subject:info.subject,index:info.index,average:info.average,difference:info.difference,result:info.result})){
+ for(const [field,value] of Object.entries({step:String(stage+1).padStart(2,'0')+' / 05 · VERIFICATION',title:info.label,subject:info.subject,index:info.index,average:info.average,difference:info.difference,result:info.result,source:VERIFICATION_SOURCES[stage]})){
  const element=verificationPanel.querySelector('.vp-'+field);
  if(['step','index','average','difference'].includes(field))rollPanelNumber(element,value,field,entering);
  else fadePanelText(element,value,entering);
