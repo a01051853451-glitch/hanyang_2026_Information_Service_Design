@@ -236,12 +236,25 @@ function settlePanelMotion(){
 }
 panelMotion.addEventListener('change',()=>{if(panelMotion.matches)settlePanelMotion()});
 
+
+// Match the map's height-change window: phase .7 to 1.3.
+// Rotation alone keeps the previously displayed measurement.
+let panelPreviousTime=null,panelDirection=1;
+function panelStageForMap(time,direction){
+ const stage=Math.min(4,Math.max(0,Math.floor(time/3))),phase=time-stage*3;
+ if(stage===0)return 0;
+ if(phase<=.7)return stage-1;
+ if(phase>=1.3)return stage;
+ return direction<0?stage-1:stage;
+}
 function updateVerificationPanel(time){
+ if(panelPreviousTime!==null&&Math.abs(time-panelPreviousTime)>1e-7)panelDirection=time>panelPreviousTime?1:-1;
+ panelPreviousTime=time;
  const visible=time>=0&&time<=14.6;
  const entering=verificationPanel.hidden;
  verificationPanel.hidden=!visible;
  if(!visible){if(panelKey)settlePanelMotion();panelKey='';return}
- const stage=Math.min(4,Math.floor(time/3)),key=CATEGORY_INDEX+':'+stage;
+ const stage=panelStageForMap(time,panelDirection),key=CATEGORY_INDEX+':'+stage;
  if(key===panelKey)return;panelKey=key;
  const info=verificationDetails(stage);
  for(const [field,value] of Object.entries({step:String(stage+1).padStart(2,'0')+' / 05 · VERIFICATION',title:info.label,subject:info.subject,index:info.index,average:info.average,difference:info.difference,result:info.result,source:VERIFICATION_SOURCES[stage]})){
