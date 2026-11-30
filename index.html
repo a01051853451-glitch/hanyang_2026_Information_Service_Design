@@ -89,7 +89,10 @@
 .canvas .foot{display:none}
 /* Figma category exploration. Kept outside the verification timeline. */
 .constellation-dialog{position:fixed;inset:0;margin:0;width:100vw;max-width:none;height:100dvh;max-height:none;padding:0;border:0;background:#333;color:#eee;overflow:hidden;font:inherit}
-.constellation-dialog::backdrop{background:#333}
+.constellation-dialog::backdrop{background:transparent}
+.constellation-dialog{background:transparent}
+.constellation-background{position:absolute;inset:0;background:#333;pointer-events:none}
+.constellation-dialog.is-travelling .constellation-district{pointer-events:none}
 .constellation-stage{position:absolute;inset:0;width:100%;height:100%;display:block}
 .constellation-copy{position:absolute;left:5.5%;top:17%;width:29%;pointer-events:none}
 .constellation-copy small{font-size:11px;letter-spacing:.12em;color:#aaa}
@@ -204,15 +207,15 @@ function drawVerificationGuides(time,chartOpacity=0){
 }
 
 function drawChart(t){chart.replaceChildren();let base=CHART_BASE,unit=comparisonUnit(),x0=1070;let points=[];for(let i=0;i<=Math.ceil(t);i++){let f=Math.min(1,Math.max(0,t-i+1)),x=x0+i*165,y=base-VALUES[i]*unit;node('line',{x1:x,x2:x,y1:base,y2:y,stroke:scenario()[4],opacity:f*.7},chart);node('circle',{cx:x,cy:y,r:5,fill:scenario()[4],opacity:f},chart);node('text',{x,y:y-20,'text-anchor':'middle',fill:'white','font-size':24,opacity:f},chart).textContent=fmt(VALUES[i]);points.push([x,y]);if(i>0){let prev=points[i-1];node('line',{x1:prev[0],y1:prev[1],x2:prev[0]+(x-prev[0])*f,y2:prev[1]+(y-prev[1])*f,stroke:scenario()[4],'stroke-width':2},chart)}}}const morph=document.querySelector('#morph');
-function finishShape(progress){let move=smooth(progress/1.1),fill=smooth((progress-1.1)/1.1),reflect=smooth((progress-2.3)/1.2),settle=smooth((progress-3.5)/1),labels=1-smooth((progress-2)/.7);map.setAttribute('opacity',1-move);chart.setAttribute('opacity',0);document.querySelector('.copy').style.opacity=1-move;document.querySelector('.foot').style.opacity=1-move;morph.replaceChildren();let sx=1-(1-600/660)*move,dx=(960-1400*sx)*move,dy=-100*move-220*reflect,base=CHART_BASE+(860-CHART_BASE)*move;let group=node('g',{transform:`translate(${dx} ${dy}) scale(${sx} 1)`},morph);let defs=node('defs',{},group),grad=node('linearGradient',{id:'shapePaint',x1:'0%',y1:'0%',x2:'0%',y2:'100%'},defs);node('stop',{offset:'0%','stop-color':'#fffaff','stop-opacity':'1'},grad);node('stop',{offset:'25%','stop-color':CATEGORY_INDEX===0?'#c480ff':scenario()[4],'stop-opacity':'.95'},grad);node('stop',{offset:'64%','stop-color':CATEGORY_INDEX===0?'#aa50a5':scenario()[4],'stop-opacity':'.9'},grad);node('stop',{offset:'100%','stop-color':CATEGORY_INDEX===0?'#97458e':'rgb('+scenario()[7]+')','stop-opacity':'.95'},grad);let unit=comparisonUnit()+(SHAPE_UNIT-comparisonUnit())*move;let pts=VALUES.map((v,i)=>[1070+i*165,base-v*unit]);function linePath(points){return profilePath(points,fill)}let top=linePath(pts),lower=pts.map(([x,y])=>[x,base+(base-y)*reflect]).reverse();let shape=top+'L'+lower[0]+linePath(lower).replace(/^M[^C]+/,'')+'Z';node('path',{d:shape,fill:'url(#shapePaint)','fill-opacity':fill,stroke:'#fff0ff','stroke-opacity':fill*.8,'stroke-width':1.5},group);node('path',{d:top,fill:'none',stroke:scenario()[4],'stroke-width':2,opacity:1-fill*.3},group);node('line',{x1:0,x2:2400,y1:base,y2:base,stroke:'#aaa','stroke-opacity':.4*(1-settle*.7)},group);node('line',{x1:0,x2:2400,y1:base-unit,y2:base-unit,stroke:'#bbb','stroke-dasharray':'5 7',opacity:.5*(1-settle)},group);const names=['가격지수','총 소비지수','유동인구 보정','소득 보정','점포당 매출'];pts.forEach(([x,y],i)=>{node('line',{x1:x,x2:x,y1:base,y2:230,stroke:'#bbb','stroke-dasharray':'4 6',opacity:labels*move*.4},group);node('circle',{cx:x,cy:y,r:5,fill:'#fff0ff',opacity:labels},group);node('text',{x,y:y-20,'text-anchor':'middle',fill:'white','font-size':22,opacity:labels},group).textContent=fmt(VALUES[i]);node('text',{x,y:200,'text-anchor':'middle',fill:'#ddd','font-size':18,opacity:labels*move},group).textContent=names[i]})}
+function finishShape(progress){let move=smooth(progress/1.1),fill=smooth((progress-1.1)/1.1),reflect=smooth((progress-2.3)/1.2),settle=smooth((progress-3.5)/1),labels=1-smooth((progress-2)/.7);map.setAttribute('opacity',1-move);chart.setAttribute('opacity',0);document.querySelector('.copy').style.opacity=1-move;document.querySelector('.foot').style.opacity=1-move;morph.replaceChildren();let sx=1-(1-600/660)*move,dx=(960-1400*sx)*move,dy=-100*move-220*reflect,base=CHART_BASE+(860-CHART_BASE)*move;let group=node('g',{transform:`translate(${dx} ${dy}) scale(${sx} 1)`},morph);let defs=node('defs',{},group),grad=node('linearGradient',{id:'shapePaint',x1:'0%',y1:'0%',x2:'0%',y2:'100%'},defs);node('stop',{offset:'0%','stop-color':'#fffaff','stop-opacity':'1'},grad);node('stop',{offset:'25%','stop-color':CATEGORY_INDEX===0?'#c480ff':scenario()[4],'stop-opacity':'.95'},grad);node('stop',{offset:'64%','stop-color':CATEGORY_INDEX===0?'#aa50a5':scenario()[4],'stop-opacity':'.9'},grad);node('stop',{offset:'100%','stop-color':CATEGORY_INDEX===0?'#97458e':'rgb('+scenario()[7]+')','stop-opacity':'.95'},grad);let unit=comparisonUnit()+(SHAPE_UNIT-comparisonUnit())*move;let pts=VALUES.map((v,i)=>[1070+i*165,base-v*unit]);function linePath(points){return profilePath(points,fill)}let top=linePath(pts),lower=pts.map(([x,y])=>[x,base+(base-y)*reflect]).reverse();let shape=top+'L'+lower[0]+linePath(lower).replace(/^M[^C]+/,'')+'Z';node('path',{'data-ending-seed':CATEGORY_INDEX,'data-name':HIGHLIGHT_DISTRICT,d:shape,fill:'url(#shapePaint)','fill-opacity':fill,stroke:'#fff0ff','stroke-opacity':fill*.8,'stroke-width':1.5},group);node('path',{d:top,fill:'none',stroke:scenario()[4],'stroke-width':2,opacity:1-fill*.3},group);node('line',{x1:0,x2:2400,y1:base,y2:base,stroke:'#aaa','stroke-opacity':.4*(1-settle*.7)},group);node('line',{x1:0,x2:2400,y1:base-unit,y2:base-unit,stroke:'#bbb','stroke-dasharray':'5 7',opacity:.5*(1-settle)},group);const names=['가격지수','총 소비지수','유동인구 보정','소득 보정','점포당 매출'];pts.forEach(([x,y],i)=>{node('line',{x1:x,x2:x,y1:base,y2:230,stroke:'#bbb','stroke-dasharray':'4 6',opacity:labels*move*.4},group);node('circle',{cx:x,cy:y,r:5,fill:'#fff0ff',opacity:labels},group);node('text',{x,y:y-20,'text-anchor':'middle',fill:'white','font-size':22,opacity:labels},group).textContent=fmt(VALUES[i]);node('text',{x,y:200,'text-anchor':'middle',fill:'#ddd','font-size':18,opacity:labels*move},group).textContent=names[i]})}
 let endingPaths=null;
 function buildEndingPaths(){if(endingPaths)return;endingPaths=[...document.querySelectorAll('#exploration .column')].map(col=>{let svg=col.querySelector('svg');return {defs:svg.querySelector('defs').cloneNode(true),paths:[...svg.querySelectorAll('.district')].map(p=>p.cloneNode(true))}})}
-function stackEnding(progress){buildEndingPaths();const buildup=Math.max(0,progress-4.5),count=Math.min(25,buildup*2.6),spread=smooth(buildup/1.6),greenCount=Math.min(25,Math.max(0,(buildup-1.6)*2.6)),yellowCount=Math.min(25,Math.max(0,(buildup-3.2)*2.6));let group=node('g',{'aria-label':'육류, 청과, 미곡 순서로 하나씩 중첩되는 도형'},morph);const finalX=[825,495,1155],order=[CATEGORY_INDEX,...[0,1,2].filter(k=>k!==CATEGORY_INDEX)];let width=600-330*spread,center=960+(finalX[CATEGORY_INDEX]+135-960)*spread,meatX=center-width/2;function renderStack(k,x,w,amount){let data=endingPaths[k],g=node('g',{transform:`translate(${x} 540) scale(${w/180} ${1080/840})`},group),defs=data.defs.cloneNode(true),ids=new Map();defs.querySelectorAll('[id]').forEach(n=>{let old=n.id,fresh='ending-'+old;ids.set(old,fresh);n.id=fresh});g.append(defs);let ordered=data.paths.slice().reverse().filter(p=>k!==CATEGORY_INDEX||p.getAttribute('data-name')!==HIGHLIGHT_DISTRICT);ordered.forEach((original,j)=>{let strength=smooth(amount-j);if(strength<=0)return;let path=original.cloneNode(true);path.removeAttribute('class');path.setAttribute('opacity',strength);path.style.filter='none';for(let attr of ['fill','stroke']){let value=path.getAttribute(attr);if(value)ids.forEach((fresh,old)=>value=value.replace('url(#'+old+')','url(#'+fresh+')'));if(value)path.setAttribute(attr,value)}g.append(path)})}
+function stackEnding(progress){buildEndingPaths();const buildup=Math.max(0,progress-4.5),count=Math.min(25,buildup*2.6),spread=smooth(buildup/1.6),greenCount=Math.min(25,Math.max(0,(buildup-1.6)*2.6)),yellowCount=Math.min(25,Math.max(0,(buildup-3.2)*2.6));let group=node('g',{'aria-label':'육류, 청과, 미곡 순서로 하나씩 중첩되는 도형'},morph);const finalX=[825,495,1155],order=[CATEGORY_INDEX,...[0,1,2].filter(k=>k!==CATEGORY_INDEX)];let width=600-330*spread,center=960+(finalX[CATEGORY_INDEX]+135-960)*spread,meatX=center-width/2;function renderStack(k,x,w,amount){let data=endingPaths[k],g=node('g',{'data-ending-stack':k,transform:`translate(${x} 540) scale(${w/180} ${1080/840})`},group),defs=data.defs.cloneNode(true),ids=new Map();defs.querySelectorAll('[id]').forEach(n=>{let old=n.id,fresh='ending-'+old;ids.set(old,fresh);n.id=fresh});g.append(defs);let ordered=data.paths.slice().reverse().filter(p=>k!==CATEGORY_INDEX||p.getAttribute('data-name')!==HIGHLIGHT_DISTRICT);ordered.forEach((original,j)=>{let strength=smooth(amount-j);if(strength<=0)return;let path=original.cloneNode(true);path.removeAttribute('class');path.setAttribute('opacity',strength);path.style.filter='none';for(let attr of ['fill','stroke']){let value=path.getAttribute(attr);if(value)ids.forEach((fresh,old)=>value=value.replace('url(#'+old+')','url(#'+fresh+')'));if(value)path.setAttribute(attr,value)}g.append(path)})}
 // Preserve the completed seed shape continuously, resizing around its center with the stack.
 for(const child of [...morph.children]){if(child!==group){child.setAttribute('opacity',1);let old=child.getAttribute('transform')||'';child.setAttribute('transform',`translate(${center} 540) scale(${width/600} ${1+(540*1080/840/(Math.max(...Object.values(DISTRICT_VALUES).flat())*SHAPE_UNIT)-1)*spread}) translate(-960 -540) ${old}`)}}
 renderStack(CATEGORY_INDEX,meatX,width,count);if(greenCount>0)renderStack(order[1],finalX[order[1]],270,greenCount);if(yellowCount>0)renderStack(order[2],finalX[order[2]],270,yellowCount);
 // Category exploration opens only after the existing ending motion settles.
-if(yellowCount>=24.99){
+if(yellowCount>=24.99&&pos===target){
  for(let k=0;k<3;k++){
   const hit=node('g',{'data-explore-category':k,class:'ending-explore-target',role:'button',tabindex:0,'aria-label':SCENARIOS[k][0]+' 개별 탐색 열기'},group);
   node('rect',{x:finalX[k],y:20,width:270,height:1040,fill:'transparent',rx:4},hit);
@@ -365,7 +368,7 @@ addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(
 addEventListener('scroll',()=>{if(!busy){index=nearest(scrollY);report()}},{passive:true});
 rebuild();document.querySelectorAll('.nav button').forEach((button,i)=>button.onclick=()=>move(3+i*2));
 })();</script><dialog id="constellation-dialog" class="constellation-dialog" aria-labelledby="constellation-title">
-<svg class="constellation-stage" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" role="group"></svg>
+<div class="constellation-background" aria-hidden="true"></div><svg class="constellation-stage" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" role="group"></svg>
 <div class="constellation-copy"><small>EXPLORE · 25 DISTRICTS</small><h2 id="constellation-title"></h2><p>다섯 가지 지표가 만든 지역의 모양.<br>도형에 마우스를 올려 자치구를 살펴보세요.</p><p class="constellation-subject" aria-live="polite"></p></div>
 <button type="button" class="constellation-back" autofocus>← 키비주얼로 돌아가기</button>
 <nav class="constellation-controls" aria-label="개별 탐색 카테고리"><button type="button" data-explore-switch="0">육류</button><button type="button" data-explore-switch="1">청과</button><button type="button" data-explore-switch="2">미곡</button></nav>
@@ -374,8 +377,8 @@ rebuild();document.querySelectorAll('.nav button').forEach((button,i)=>button.on
  const categories=['육류','청과','미곡'],colors=['#ff75df','#61f5ef','#ffdb62'];
  const dialog=document.getElementById('constellation-dialog'),svg=dialog.querySelector('svg'),title=dialog.querySelector('h2'),subject=dialog.querySelector('.constellation-subject');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let animations=[],opener=null,previousOverflow='',category=0;
- function cancel(){animations.forEach(a=>a.cancel());animations=[];}
+ let animations=[],opener=null,previousOverflow='',category=0,motionFrame=0,restoreSources=()=>{};
+ function cancel(){cancelAnimationFrame(motionFrame);motionFrame=0;animations.forEach(a=>a.cancel());animations=[];restoreSources();restoreSources=()=>{};dialog.classList.remove('is-travelling');}
  function el(tag,attrs,parent){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);parent.append(n);return n;}
  function drawItem(item,parent){
   const [type,m,w,h,opacity,fill,stroke,weight,d]=item;
@@ -384,14 +387,15 @@ rebuild();document.querySelectorAll('.nav button').forEach((button,i)=>button.on
   return el(type,attrs,parent);
  }
  function animate(n,frames,options){if(reduced.matches)return;animations.push(n.animate(frames,{duration:1400,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards',...options}));}
- function render(k){
+ function render(k,sources=null){
   cancel();category=k;svg.replaceChildren();dialog.style.setProperty('--explore-accent',colors[k]);title.textContent=categories[k]+'의 소비 별자리';subject.textContent='서울 25개 자치구';
   dialog.querySelectorAll('[data-explore-switch]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.exploreSwitch===k)));
   svg.setAttribute('aria-label',categories[k]+' 25개 자치구의 도형과 노드, 원형 안내선');
   const guides=el('g',{'pointer-events':'none'},svg),shapes=el('g',{},svg);
   const groups=data[k].groups;
   groups.filter(g=>g.items.length!==11).forEach(g=>g.items.forEach(item=>drawItem(item,guides)));
-  animate(guides,[{opacity:0},{opacity:1}],{duration:1100});
+  if(sources&&!reduced.matches)animate(guides,[{opacity:0},{opacity:1}],{duration:1500,delay:250});
+  const destinations=[];
   groups.filter(g=>g.items.length===11).forEach((group,i)=>{
    const wrapper=el('g',{},shapes),g=el('g',{class:'constellation-district',tabindex:0},wrapper);
    // Keep Figma geometry and its ten small nodes in one moving group.
@@ -405,28 +409,94 @@ rebuild();document.querySelectorAll('.nav button').forEach((button,i)=>button.on
    g.addEventListener('pointerenter',show);g.addEventListener('focus',show);g.addEventListener('click',show);
    g.addEventListener('pointerleave',()=>subject.textContent='서울 25개 자치구');
    g.addEventListener('blur',()=>subject.textContent='서울 25개 자치구');
-   const box=g.getBBox(),cx=box.x+box.width/2,cy=box.y+box.height/2;
-   const startX=[960,630,1290][k],startY=540;
-   const dx=startX-cx,dy=startY-cy;
-   animate(wrapper,[
-    {transform:`translate(${dx}px,${dy}px) translate(${cx}px,${cy}px) scale(.18) rotate(-18deg) translate(${-cx}px,${-cy}px)`,opacity:0},
-    {opacity:.85,offset:.35},
-    {transform:'translate(0px,0px) scale(1) rotate(0deg)',opacity:1}
-   ],{delay:i*28});
+   destinations.push({group,g,wrapper,name,raw});
   });
+  if(sources&&!reduced.matches)travel(sources,destinations);
+ }
+ // Sample the actual visible source contour in screen coordinates, not an
+ // invented center/scale. This also captures the separately rendered seed.
+ const SAMPLE_COUNT=180;
+ function sample(path,matrix){const length=path.getTotalLength();return Array.from({length:SAMPLE_COUNT},(_,i)=>{const p=path.getPointAtLength(length*i/SAMPLE_COUNT);return new DOMPoint(p.x,p.y).matrixTransform(matrix);});}
+ function capture(k){
+  const stack=document.querySelector(`[data-ending-stack="${k}"]`);
+  const paths=stack?[...stack.querySelectorAll('path[data-name]')]:[];
+  const seed=document.querySelector(`[data-ending-seed="${k}"]`);
+  if(seed)paths.unshift(seed);
+  const sourceSvg=document.querySelector('.canvas > svg');
+  return {items:paths.map(path=>({name:path.dataset.name,path,points:sample(path,path.getScreenCTM()),clone:path.cloneNode(true)})),defs:[...sourceSvg.querySelectorAll('defs')].map(n=>n.cloneNode(true)),hidden:[stack,seed?.parentElement].filter(Boolean)};
+ }
+ function districtKey(raw){let n=raw.replace(/ · 도형＋노드| 육류/g,'');return n.endsWith('구')?n:n+'구';}
+ function pairDistricts(sources,destinations){
+  const remaining=new Map(sources.map(s=>[s.name,s])),pairs=[],unmatched=[];
+  destinations.forEach(d=>{const key=districtKey(d.group.name),s=remaining.get(key);if(s){pairs.push({s,d});remaining.delete(key);}else unmatched.push(d);});
+  // The Figma meat frame has one duplicated district label. Only a unique
+  // remaining source/slot can be paired; never reuse a source shape.
+  if(remaining.size===1&&unmatched.length===1)pairs.push({s:[...remaining.values()][0],d:unmatched[0]});
+  return pairs.sort((a,b)=>sources.indexOf(a.s)-sources.indexOf(b.s));
+ }
+ function alignContour(from,to){
+  const normalize=points=>{const cx=points.reduce((s,p)=>s+p.x,0)/points.length,cy=points.reduce((s,p)=>s+p.y,0)/points.length;const r=Math.sqrt(points.reduce((s,p)=>s+(p.x-cx)**2+(p.y-cy)**2,0)/points.length)||1;return points.map(p=>({x:(p.x-cx)/r,y:(p.y-cy)/r}));};
+  const a=normalize(from),b=normalize(to),n=a.length;let best=Infinity,offset=0,direction=1;
+  for(const sign of [1,-1])for(let shift=0;shift<n;shift++){let error=0;for(let i=0;i<n;i++){const p=b[(shift+sign*i+n)%n];error+=(a[i].x-p.x)**2+(a[i].y-p.y)**2;}if(error<best){best=error;offset=shift;direction=sign;}}
+  return from.map((_,i)=>to[(offset+direction*i+n)%n]);
+ }
+ function travel(snapshot,destinations){
+  const pairs=pairDistricts(snapshot.items,destinations);
+  // Refuse a partial correspondence rather than duplicating/making up shapes.
+  if(pairs.length!==25)return;
+  const inverse=svg.getScreenCTM().inverse(),flight=el('g',{'pointer-events':'none'},svg),defs=el('defs',{},flight),ids=new Map();
+  snapshot.defs.forEach(d=>{d.querySelectorAll('[id]').forEach(n=>{const old=n.id,next='flight-'+old;ids.set(old,next);n.id=next;});while(d.firstChild)defs.append(d.firstChild);});
+  const tracks=pairs.map(({s,d},i)=>{
+   const from=s.points.map(p=>p.matrixTransform(inverse));
+   const destination=d.g.querySelector('path'),to=alignContour(from,sample(destination,inverse.multiply(destination.getScreenCTM())));
+   const carrier=el('g',{},flight),moving=s.clone;moving.removeAttribute('transform');moving.removeAttribute('class');moving.removeAttribute('data-name');moving.style.filter='none';
+   for(const attr of ['fill','stroke']){let v=moving.getAttribute(attr);if(v){ids.forEach((next,old)=>v=v.replace('url(#'+old+')','url(#'+next+')'));moving.setAttribute(attr,v);}}
+   carrier.append(moving);
+   const paint=destination.cloneNode(true);paint.removeAttribute('transform');carrier.append(paint);
+   const nodes=el('g',{},carrier);
+   const nodeTracks=[...d.g.querySelectorAll('ellipse')].map(n=>{const m=inverse.multiply(n.getScreenCTM()),p=new DOMPoint(+n.getAttribute('cx'),+n.getAttribute('cy')).matrixTransform(m);let nearest=0;for(let j=1;j<to.length;j++)if((to[j].x-p.x)**2+(to[j].y-p.y)**2<(to[nearest].x-p.x)**2+(to[nearest].y-p.y)**2)nearest=j;const circle=el('circle',{r:Math.max(.8,+n.getAttribute('rx')*Math.hypot(m.a,m.b)),fill:n.getAttribute('fill'),'fill-opacity':n.getAttribute('fill-opacity')},nodes);return {circle,from:from[nearest],to:p};});
+   d.wrapper.setAttribute('opacity',0);d.g.setAttribute('tabindex',-1);
+   d.g.setAttribute('data-district',s.name);
+   d.g.setAttribute('aria-label',categories[category]+' · '+s.name);
+   d.g.querySelector('title').textContent=categories[category]+' · '+s.name;
+   // Labels follow the same source identity, including the uniquely matched slot.
+   const show=()=>subject.textContent=categories[category]+' / '+s.name;
+   d.g.addEventListener('pointerenter',show);d.g.addEventListener('focus',show);d.g.addEventListener('click',show);
+   return {from,to,moving,paint,nodes,nodeTracks,d,delay:i*20};
+  });
+  const hidden=snapshot.hidden.map(n=>[n,n.style.visibility]);hidden.forEach(([n])=>n.style.visibility='hidden');
+  restoreSources=()=>hidden.forEach(([n,v])=>n.style.visibility=v);
+  dialog.classList.add('is-travelling');
+  const background=dialog.querySelector('.constellation-background');
+  animate(background,[{opacity:0},{opacity:1}],{duration:900});
+  animate(dialog.querySelector('.constellation-copy'),[{opacity:0},{opacity:1}],{duration:800,delay:500});
+  const start=performance.now(),duration=1550;
+  function frame(now){
+   let finished=true;
+   tracks.forEach(t=>{const raw=Math.max(0,Math.min(1,(now-start-t.delay)/duration)),u=raw*raw*(3-2*raw);if(raw<1)finished=false;
+    const points=t.from.map((p,i)=>({x:p.x+(t.to[i].x-p.x)*u,y:p.y+(t.to[i].y-p.y)*u}));
+    const d='M'+points.map(p=>p.x.toFixed(3)+','+p.y.toFixed(3)).join('L')+'Z';
+    t.moving.setAttribute('d',d);t.paint.setAttribute('d',d);t.moving.setAttribute('opacity',1-u);t.paint.setAttribute('opacity',u);
+    t.nodes.setAttribute('opacity',u);t.nodeTracks.forEach(n=>{n.circle.setAttribute('cx',n.from.x+(n.to.x-n.from.x)*u);n.circle.setAttribute('cy',n.from.y+(n.to.y-n.from.y)*u);});
+   });
+   if(!finished)motionFrame=requestAnimationFrame(frame);else{flight.remove();tracks.forEach(t=>{t.d.wrapper.removeAttribute('opacity');t.d.g.setAttribute('tabindex',0);});dialog.classList.remove('is-travelling');motionFrame=0;}
+  }
+  frame(start);
  }
  function open(k,target){
   if(!Number.isInteger(k)||k<0||k>2)return;
+  const snapshot=capture(k);
   if(!dialog.open){opener=target;previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.showModal();}
-  render(k);dialog.querySelector('.constellation-back').focus({preventScroll:true});
+  render(k,snapshot);dialog.querySelector('.constellation-back').focus({preventScroll:true});
  }
  dialog.querySelector('.constellation-back').addEventListener('click',()=>dialog.close());
  dialog.addEventListener('close',()=>{cancel();document.body.style.overflow=previousOverflow;if(opener?.isConnected)opener.focus({preventScroll:true});});
  dialog.querySelectorAll('[data-explore-switch]').forEach(b=>b.addEventListener('click',()=>{if(+b.dataset.exploreSwitch!==category)render(+b.dataset.exploreSwitch);}));
  dialog.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
- reduced.addEventListener('change',()=>{if(reduced.matches)cancel();});
+ reduced.addEventListener('change',()=>{if(reduced.matches&&dialog.open)render(category);});
  const morph=document.getElementById('morph');
  morph.addEventListener('click',e=>{const target=e.target.closest('[data-explore-category]');if(target)open(+target.dataset.exploreCategory,target);});
  morph.addEventListener('keydown',e=>{const target=e.target.closest('[data-explore-category]');if(target&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(+target.dataset.exploreCategory,target);}});
 })();
 </script></body></html>
+
