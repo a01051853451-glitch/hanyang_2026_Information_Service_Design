@@ -395,7 +395,7 @@ rebuild();document.querySelectorAll('.nav button').forEach((button,i)=>button.on
 @media(max-height:800px) and (min-width:701px){.constellation-copy{top:12%;bottom:12%}.constellation-copy h2{margin:18px 0 22px}.constellation-copy .explore-intro{line-height:1.8}.constellation-copy .constellation-subject{margin:10px 0}.constellation-copy .explore-shape{height:15vh}.constellation-copy .explore-count{margin:6px 0}.constellation-copy .explore-metric{padding:4px 0}}
 @media(max-width:700px){.constellation-copy{left:6%;top:11%;bottom:auto;width:88%;height:25%;padding-right:12px}.constellation-copy h2{font-size:21px;margin:12px 0}.constellation-copy .explore-intro{font-size:12px}.constellation-copy .explore-shape{height:130px;width:70%}}
 @media(prefers-reduced-motion:reduce){.constellation-district>path{transition:none}}
-</style><dialog id="constellation-dialog" class="constellation-dialog" aria-labelledby="constellation-title">
+</style><style>.constellation-copy .explore-fill-note{font-size:10px;text-align:center;color:#999;margin:0 0 12px}</style><dialog id="constellation-dialog" class="constellation-dialog" aria-labelledby="constellation-title">
 <div class="constellation-background" aria-hidden="true"></div><svg class="constellation-stage" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" role="group"></svg>
 <div class="constellation-copy"><small>EXPLORE · 25 DISTRICTS</small><h2 id="constellation-title"></h2><p>다섯 가지 지표가 만든 지역의 모양.<br>원형 영역을 드래그해 세 품목을 돌려보세요.<br>도형에 마우스를 올리면 자치구를 확인할 수 있어요.</p><p class="constellation-subject" aria-live="polite"></p></div>
 <button type="button" class="constellation-back" autofocus>← 키비주얼로 돌아가기</button>
@@ -406,12 +406,47 @@ rebuild();document.querySelectorAll('.nav button').forEach((button,i)=>button.on
  const dialog=document.getElementById('constellation-dialog'),svg=dialog.querySelector('svg'),title=dialog.querySelector('h2'),subject=dialog.querySelector('.constellation-subject');
  // Statistics read the same immutable index table as the verification scenes.
  const copy=dialog.querySelector('.constellation-copy');
- copy.innerHTML='<small class="explore-kicker"></small><h2 id="constellation-title"></h2><p class="explore-intro">다섯 가지 지표가 만든 지역의 모양,<br>원형 영역을 드래그해 세 품목을 돌려보세요.<br>도형에 마우스를 올리면 자치구를 확인할 수 있어요.</p><p class="constellation-subject"></p><button class="explore-clear" hidden>선택 해제 · 전체 요약</button><section class="explore-summary"></section><section class="explore-district" hidden><svg class="explore-shape" role="img" aria-label="선택한 자치구의 다섯 지표 도형"></svg><p class="explore-count"></p><div class="explore-metrics"></div><details class="explore-analysis"><summary>검증 결과 · 비교 정보</summary><p class="explore-status"></p><div class="explore-comparison"></div><p class="explore-scale"></p></details><p class="explore-conclusion"></p><div class="explore-originals" hidden></div></section>';
+ copy.innerHTML='<small class="explore-kicker"></small><h2 id="constellation-title"></h2><p class="explore-intro">다섯 가지 지표가 만든 지역의 모양,<br>원형 영역을 드래그해 세 품목을 돌려보세요.<br>도형에 마우스를 올리면 자치구를 확인할 수 있어요.</p><p class="constellation-subject"></p><button class="explore-clear" hidden>선택 해제 · 전체 요약</button><section class="explore-summary"></section><section class="explore-district" hidden><svg class="explore-shape" role="img" aria-label="선택한 자치구의 다섯 지표 도형"></svg><p class="explore-count"></p><p class="explore-fill-note">채색: 서울 평균 1 초과 · 점선: 다섯 지표축</p><div class="explore-metrics"></div><details class="explore-analysis"><summary>검증 결과 · 비교 정보</summary><p class="explore-status"></p><div class="explore-comparison"></div><p class="explore-scale"></p></details><p class="explore-conclusion"></p><div class="explore-originals" hidden></div></section>';
  const heading=copy.querySelector('h2'),sub=copy.querySelector('.constellation-subject'),summary=copy.querySelector('.explore-summary'),districtPanel=copy.querySelector('.explore-district'),originals=copy.querySelector('.explore-originals'),clear=copy.querySelector('.explore-clear');
  let pinned=null,displayKey='',panelCategory=-1;
  let hovered=null;
  const shapePreview=copy.querySelector('.explore-shape');
- function previewShape(k,name,values){shapePreview.replaceChildren();const original=svg.querySelector(`[data-category="${k}"][data-district="${name}"] > path`);if(!original)return;const path=original.cloneNode(true);path.removeAttribute('transform');path.removeAttribute('style');path.setAttribute('opacity',1);path.setAttribute('fill','none');path.setAttribute('stroke','#ddd');path.setAttribute('stroke-opacity',.85);path.setAttribute('stroke-width',.7);path.setAttribute('vector-effect','non-scaling-stroke');shapePreview.append(path);const b=path.getBBox(),pad=Math.max(b.width,b.height)*.06;shapePreview.setAttribute('viewBox',`${b.x-pad} ${b.y-pad} ${b.width+pad*2} ${b.height+pad*2}`);const defs=el('defs',{},shapePreview),clip=el('clipPath',{id:'explore-pass-clip',clipPathUnits:'userSpaceOnUse'},defs);values.forEach((v,i)=>{if(v>1)el('rect',{x:b.x+i*b.width/5,y:b.y,width:b.width/5,height:b.height},clip);});const fill=path.cloneNode(true);fill.setAttribute('fill',SCENARIOS[k][4]);fill.setAttribute('fill-opacity',.38);fill.setAttribute('stroke','none');fill.setAttribute('clip-path','url(#explore-pass-clip)');shapePreview.prepend(fill);shapePreview.setAttribute('aria-label',name+'의 지표 도형. 왼쪽부터 다섯 지표 중 기준을 초과한 구간 채색');}
+ function previewShape(k,name,values){
+  shapePreview.replaceChildren();
+  const district=svg.querySelector(`[data-category="${k}"][data-district="${name}"]`),original=district?.querySelector('path');
+  if(!original)return;
+  // Convert the ten original nodes into the path's coordinate system.
+  const inverse=original.getCTM().inverse();
+  const points=[...district.querySelectorAll('ellipse')].map(n=>new DOMPoint(+n.getAttribute('cx'),+n.getAttribute('cy')).matrixTransform(inverse.multiply(n.getCTM())));
+  if(points.length!==10)return;
+  // The meat export follows the perimeter; produce/rice exports alternate pairs.
+  const pairs=Array.from({length:5},(_,i)=>k===0?[points[i],points[9-i]]:[points[i*2],points[i*2+1]]);
+  const mid=pairs.map(([a,b])=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2}));
+  const angle=Math.atan2(mid[4].y-mid[0].y,mid[4].x-mid[0].x),cos=Math.cos(angle),sin=Math.sin(angle);
+  const matrix=new DOMMatrix([cos,-sin,sin,cos,-cos*mid[0].x-sin*mid[0].y,sin*mid[0].x-cos*mid[0].y]);
+  const axes=mid.map(p=>new DOMPoint(p.x,p.y).matrixTransform(matrix).x);
+  const outline=original.cloneNode(true);outline.removeAttribute('style');outline.setAttribute('transform',matrix.toString());outline.setAttribute('opacity',1);outline.setAttribute('fill','none');outline.setAttribute('stroke','#ddd');outline.setAttribute('stroke-opacity',.85);outline.setAttribute('stroke-width',.8);outline.setAttribute('vector-effect','non-scaling-stroke');
+  const specimen=el('g',{},shapePreview);specimen.append(outline);
+  const length=original.getTotalLength(),contour=Array.from({length:721},(_,i)=>{const p=original.getPointAtLength(length*i/720);return new DOMPoint(p.x,p.y).matrixTransform(matrix);});
+  const xs=contour.map(p=>p.x),ys=contour.map(p=>p.y),b={x:Math.min(...xs),y:Math.min(...ys),width:Math.max(...xs)-Math.min(...xs),height:Math.max(...ys)-Math.min(...ys)},pad=Math.max(b.width,b.height)*.065;
+  shapePreview.setAttribute('viewBox',`${b.x-pad} ${b.y-pad} ${b.width+pad*2} ${b.height+pad*2}`);
+  const defs=el('defs',{},shapePreview),clip=el('clipPath',{id:'explore-pass-clip',clipPathUnits:'userSpaceOnUse'},defs);
+  // Clip at actual indicator axes and interpolate the exact index=1 crossing.
+  function band(left,right){if(right>left)el('rect',{x:left,y:b.y-pad,width:right-left,height:b.height+pad*2},clip);}
+  if(values[0]>1)band(b.x-pad,axes[0]);
+  for(let i=0;i<4;i++){
+   const a=values[i],v=values[i+1],x=axes[i],next=axes[i+1];
+   if(a>1&&v>1)band(x,next);
+   else if((a>1)!==(v>1)){const crossing=x+(next-x)*(1-a)/(v-a);if(a>1)band(x,crossing);else band(crossing,next);}
+  }
+  if(values[4]>1)band(axes[4],b.x+b.width+pad);
+  const fillGroup=el('g',{'clip-path':'url(#explore-pass-clip)'},shapePreview),fill=outline.cloneNode(true);
+  fill.setAttribute('fill',SCENARIOS[k][4]);fill.setAttribute('fill-opacity',.38);fill.setAttribute('stroke','none');fillGroup.append(fill);shapePreview.insertBefore(fillGroup,specimen);
+  const guides=el('g',{'pointer-events':'none'},shapePreview);
+  axes.forEach(x=>el('line',{x1:x,x2:x,y1:b.y,y2:b.y+b.height,stroke:'#fff','stroke-opacity':.14,'stroke-width':.5,'stroke-dasharray':'2 3','vector-effect':'non-scaling-stroke'},guides));
+  pairs.flat().forEach(p=>{const n=new DOMPoint(p.x,p.y).matrixTransform(matrix);el('circle',{cx:n.x,cy:n.y,r:b.width*.003,fill:'#ddd','fill-opacity':.65},guides);});
+  shapePreview.setAttribute('aria-label',name+'의 수평 정렬 도형. 실제 지표축 사이에서 서울 평균 1 초과 구간을 채색');
+ }
 
  const metricRows=VERIFICATION_FIELDS.map((label,i)=>{const row=document.createElement('article');row.className='explore-metric';row.innerHTML=`<header><span>${String(i+1).padStart(2,'0')} · ${label}</span><span class="metric-pass"></span></header><div class="metric-numbers"><strong></strong><span class="metric-change"></span><span class="metric-rank"></span></div><div class="metric-bar"><i></i><b title="서울 평균 1"></b></div><small>SEOUL AVG. 1.00</small>`;copy.querySelector('.explore-metrics').append(row);return row;});
  const rawFields=[['해당 구 평균가격','서울 평균가격'],['해당 구 총추정매출 (원)','서울 평균 총추정매출 (원)','추정매출건수 (건)'],['해당 구 유동인구 · 단위 확인 필요','서울 평균 유동인구 · 단위 확인 필요','유동인구 보정 계산 입력값'],['해당 구 평균소득월액 (원/월)','서울 평균소득월액 (원/월)','소득지수'],['관련 업종 점포 수 (개)','총추정매출 (원)','점포당 추정매출 (원/점포)','서울 평균 점포당 추정매출 (원/점포)']];
