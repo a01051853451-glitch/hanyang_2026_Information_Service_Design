@@ -367,7 +367,35 @@ addEventListener('touchend',()=>touchY=null,{passive:true});
 addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{cancelAnimationFrame(raf);busy=false;rebuild();window.scrollTo({top:points[index],behavior:'instant'})},150)});
 addEventListener('scroll',()=>{if(!busy){index=nearest(scrollY);report()}},{passive:true});
 rebuild();document.querySelectorAll('.nav button').forEach((button,i)=>button.onclick=()=>move(3+i*2));
-})();</script><dialog id="constellation-dialog" class="constellation-dialog" aria-labelledby="constellation-title">
+})();</script><style>.constellation-copy{top:13%;bottom:15%;width:29%;overflow:auto;overscroll-behavior:contain;pointer-events:auto;padding-right:14px;scrollbar-width:thin;text-align:left;box-sizing:border-box}
+.constellation-copy [hidden]{display:none!important}.constellation-copy h2{font-size:clamp(23px,2.3vw,36px);margin:12px 0}.constellation-copy p{font-size:12px;line-height:1.65;margin:12px 0}.constellation-copy h3{font-size:12px;font-weight:500;margin:24px 0 12px}.constellation-copy small{font-size:10px;color:#aaa}.constellation-copy strong,.constellation-copy b{font-weight:500}.constellation-copy .constellation-subject{font-size:12px;color:#bbb;margin:0 0 20px}.explore-total{display:flex;align-items:baseline;gap:12px}.explore-total strong{font-size:48px;color:var(--explore-accent)}.explore-total span{font-size:11px}.explore-summary ol{padding:0;list-style:none}.explore-summary li{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:9px 0;border-bottom:1px solid #ffffff15}.explore-facts p{display:flex;justify-content:space-between;gap:10px}.explore-facts b{text-align:right;color:var(--explore-accent)}.constellation-copy details{font-size:11px;line-height:1.7;margin:12px 0;border-top:1px solid #ffffff20;padding-top:10px}.constellation-copy summary{cursor:pointer}.explore-metric{padding:14px 0;border-bottom:1px solid #ffffff18}.explore-metric header{display:flex;justify-content:space-between;gap:8px;font-size:11px}.metric-pass{color:var(--explore-accent)}.metric-numbers{display:flex;align-items:baseline;gap:12px;margin:8px 0;font-variant-numeric:tabular-nums}.metric-numbers strong{font-size:24px;color:var(--explore-accent)}.metric-change{font-size:13px;white-space:nowrap}.metric-rank{margin-left:auto;font-size:10px;color:#aaa}.metric-bar{height:2px;background:#ffffff15;position:relative;margin:12px 0 7px}.metric-bar i{display:block;height:100%;background:var(--explore-accent)}.metric-bar b{position:absolute;top:-3px;width:1px;height:8px;background:#ddd}.constellation-copy .explore-scale,.constellation-copy .explore-note{font-size:10px;color:#999}.explore-clear{background:none;border:1px solid #ffffff35;color:#ddd;padding:7px 10px;font:inherit;font-size:11px;cursor:pointer;margin-bottom:12px}.explore-originals dl{margin:12px 0}.explore-originals dt{color:#aaa;margin-top:12px}.explore-originals dd{margin:3px 0}.constellation-district.is-selected>path{stroke:var(--explore-accent);stroke-opacity:1;stroke-width:2;filter:brightness(1.3)}.constellation-copy .vp-roll{display:inline-flex;justify-content:flex-start;gap:0;width:auto;min-width:0}.constellation-copy .vp-slot{flex:none}.constellation-copy .vp-mark{flex:none}.constellation-copy .explore-status{font-size:11px}.constellation-copy .explore-conclusion{color:var(--explore-accent);font-size:12px}
+@media(max-width:700px){.constellation-copy{top:12%;bottom:auto;height:23%;width:88%;padding-right:12px}.constellation-copy h2{font-size:24px}.explore-total strong{font-size:32px}.metric-numbers strong{font-size:20px}}
+/* Exploration composition: quiet node field, one revealed district, compact left specimen. */
+.constellation-copy{left:6.7%;top:17.5%;bottom:10%;width:31%;padding-right:18px;scrollbar-width:thin}
+.constellation-copy .explore-kicker{letter-spacing:1.5px;font-size:10px;color:#999}
+.constellation-copy h2{font-size:clamp(21px,1.8vw,34px);font-weight:600;margin:30px 0 40px;line-height:1.4}
+.constellation-copy .explore-intro{font-size:clamp(12px,1vw,18px);color:#999;line-height:2;margin:0 0 12px}
+.constellation-copy .constellation-subject{color:var(--explore-accent);font-size:clamp(12px,1vw,18px);margin:14px 0 22px}
+.constellation-copy .explore-shape{position:static;display:block;width:72%;height:clamp(110px,18vh,220px);margin:0 auto;overflow:visible;pointer-events:none}
+.constellation-copy .explore-count{text-align:center;color:#eee;font-size:14px;margin:8px 0 18px}
+.constellation-copy .explore-metrics{width:80%;margin:0 auto}
+.constellation-copy .explore-metric{border:0;padding:6px 0;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.constellation-copy .explore-metric header{font-size:11px;color:#aaa;display:block}
+.constellation-copy .metric-numbers{margin:0;display:block;flex:none}
+.constellation-copy .metric-numbers strong{font-size:12px;color:#aaa;font-weight:400}
+.constellation-copy .metric-pass,.constellation-copy .metric-change,.constellation-copy .metric-rank,.constellation-copy .metric-bar,.constellation-copy .explore-metric>small{display:none}
+.constellation-copy .explore-conclusion{display:none}
+.constellation-copy .explore-analysis,.constellation-copy .explore-originals,.constellation-copy .explore-overview{margin:20px auto 0;width:80%;color:#aaa}
+.constellation-copy .explore-originals>details{margin:0}
+.constellation-copy .explore-clear{font-size:10px;padding:3px 0;border:0;color:#aaa;margin:0 0 10px;display:block}
+.constellation-district>path{opacity:0!important;pointer-events:all;transition:opacity .18s ease-out}
+.constellation-district.is-previewed>path,.constellation-district.is-selected>path{opacity:1!important;stroke:#ddd;stroke-width:.7;filter:none}
+.constellation-district>ellipse{pointer-events:none}
+.constellation-district.is-selected>path{stroke:var(--explore-accent)}
+@media(max-height:800px) and (min-width:701px){.constellation-copy{top:12%;bottom:12%}.constellation-copy h2{margin:18px 0 22px}.constellation-copy .explore-intro{line-height:1.8}.constellation-copy .constellation-subject{margin:10px 0}.constellation-copy .explore-shape{height:15vh}.constellation-copy .explore-count{margin:6px 0}.constellation-copy .explore-metric{padding:4px 0}}
+@media(max-width:700px){.constellation-copy{left:6%;top:11%;bottom:auto;width:88%;height:25%;padding-right:12px}.constellation-copy h2{font-size:21px;margin:12px 0}.constellation-copy .explore-intro{font-size:12px}.constellation-copy .explore-shape{height:130px;width:70%}}
+@media(prefers-reduced-motion:reduce){.constellation-district>path{transition:none}}
+</style><dialog id="constellation-dialog" class="constellation-dialog" aria-labelledby="constellation-title">
 <div class="constellation-background" aria-hidden="true"></div><svg class="constellation-stage" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" role="group"></svg>
 <div class="constellation-copy"><small>EXPLORE · 25 DISTRICTS</small><h2 id="constellation-title"></h2><p>다섯 가지 지표가 만든 지역의 모양.<br>원형 영역을 드래그해 세 품목을 돌려보세요.<br>도형에 마우스를 올리면 자치구를 확인할 수 있어요.</p><p class="constellation-subject" aria-live="polite"></p></div>
 <button type="button" class="constellation-back" autofocus>← 키비주얼로 돌아가기</button>
@@ -376,6 +404,42 @@ rebuild();document.querySelectorAll('.nav button').forEach((button,i)=>button.on
  const data=JSON.parse(document.getElementById('constellation-data').textContent);
  const categories=['육류','청과','미곡'],colors=['#ff75df','#61f5ef','#ffdb62'];
  const dialog=document.getElementById('constellation-dialog'),svg=dialog.querySelector('svg'),title=dialog.querySelector('h2'),subject=dialog.querySelector('.constellation-subject');
+ // Statistics read the same immutable index table as the verification scenes.
+ const copy=dialog.querySelector('.constellation-copy');
+ copy.innerHTML='<small class="explore-kicker"></small><h2 id="constellation-title"></h2><p class="explore-intro">다섯 가지 지표가 만든 지역의 모양,<br>원형 영역을 드래그해 세 품목을 돌려보세요.<br>도형에 마우스를 올리면 자치구를 확인할 수 있어요.</p><p class="constellation-subject"></p><button class="explore-clear" hidden>선택 해제 · 전체 요약</button><section class="explore-summary"></section><section class="explore-district" hidden><svg class="explore-shape" role="img" aria-label="선택한 자치구의 다섯 지표 도형"></svg><p class="explore-count"></p><div class="explore-metrics"></div><details class="explore-analysis"><summary>검증 결과 · 비교 정보</summary><p class="explore-status"></p><div class="explore-comparison"></div><p class="explore-scale"></p></details><p class="explore-conclusion"></p><div class="explore-originals" hidden></div></section>';
+ const heading=copy.querySelector('h2'),sub=copy.querySelector('.constellation-subject'),summary=copy.querySelector('.explore-summary'),districtPanel=copy.querySelector('.explore-district'),originals=copy.querySelector('.explore-originals'),clear=copy.querySelector('.explore-clear');
+ let pinned=null,displayKey='',panelCategory=-1;
+ let hovered=null;
+ const shapePreview=copy.querySelector('.explore-shape');
+ function previewShape(k,name,values){shapePreview.replaceChildren();const original=svg.querySelector(`[data-category="${k}"][data-district="${name}"] > path`);if(!original)return;const path=original.cloneNode(true);path.removeAttribute('transform');path.removeAttribute('style');path.setAttribute('opacity',1);path.setAttribute('fill','none');path.setAttribute('stroke','#ddd');path.setAttribute('stroke-opacity',.85);path.setAttribute('stroke-width',.7);path.setAttribute('vector-effect','non-scaling-stroke');shapePreview.append(path);const b=path.getBBox(),pad=Math.max(b.width,b.height)*.06;shapePreview.setAttribute('viewBox',`${b.x-pad} ${b.y-pad} ${b.width+pad*2} ${b.height+pad*2}`);const defs=el('defs',{},shapePreview),clip=el('clipPath',{id:'explore-pass-clip',clipPathUnits:'userSpaceOnUse'},defs);values.forEach((v,i)=>{if(v>1)el('rect',{x:b.x+i*b.width/5,y:b.y,width:b.width/5,height:b.height},clip);});const fill=path.cloneNode(true);fill.setAttribute('fill',SCENARIOS[k][4]);fill.setAttribute('fill-opacity',.38);fill.setAttribute('stroke','none');fill.setAttribute('clip-path','url(#explore-pass-clip)');shapePreview.prepend(fill);shapePreview.setAttribute('aria-label',name+'의 지표 도형. 왼쪽부터 다섯 지표 중 기준을 초과한 구간 채색');}
+
+ const metricRows=VERIFICATION_FIELDS.map((label,i)=>{const row=document.createElement('article');row.className='explore-metric';row.innerHTML=`<header><span>${String(i+1).padStart(2,'0')} · ${label}</span><span class="metric-pass"></span></header><div class="metric-numbers"><strong></strong><span class="metric-change"></span><span class="metric-rank"></span></div><div class="metric-bar"><i></i><b title="서울 평균 1"></b></div><small>SEOUL AVG. 1.00</small>`;copy.querySelector('.explore-metrics').append(row);return row;});
+ const rawFields=[['해당 구 평균가격','서울 평균가격'],['해당 구 총추정매출 (원)','서울 평균 총추정매출 (원)','추정매출건수 (건)'],['해당 구 유동인구 · 단위 확인 필요','서울 평균 유동인구 · 단위 확인 필요','유동인구 보정 계산 입력값'],['해당 구 평균소득월액 (원/월)','서울 평균소득월액 (원/월)','소득지수'],['관련 업종 점포 수 (개)','총추정매출 (원)','점포당 추정매출 (원/점포)','서울 평균 점포당 추정매출 (원/점포)']];
+ const english=['MEAT','PRODUCE','RICE'];
+ function stats(k){const entries=Object.entries(SCENARIOS[k][3]);return {entries,max:Math.max(1,...entries.flatMap(x=>x[1])),survivors:VERIFICATION_FIELDS.map((_,i)=>entries.filter(([,v])=>v.slice(0,i+1).every(n=>n>1)).length)};}
+ function number(v,k){return v.toFixed(SCENARIOS[k][2]);}
+ function change(v,k){return new Intl.NumberFormat('ko-KR',{maximumFractionDigits:Math.max(0,SCENARIOS[k][2]-2),signDisplay:'exceptZero'}).format((v-1)*100)+'%';}
+ function text(node,value){fadePanelText(node,value);}
+ function rolling(node,value,field='index'){rollPanelNumber(node,String(value),field);}
+ function disposeNumbers(root){root.querySelectorAll('*').forEach(n=>{const state=panelReels.get(n);if(state)stopReel(state);panelReels.delete(n);panelFades.get(n)?.cancel();panelFades.delete(n);});}
+ function highlight(){svg.querySelectorAll('.constellation-district').forEach(g=>{const selected=!!pinned&&+g.dataset.category===pinned.k&&g.dataset.district===pinned.name;g.classList.toggle('is-selected',selected);g.classList.toggle('is-previewed',!!hovered&&+g.dataset.category===hovered.k&&g.dataset.district===hovered.name);g.setAttribute('aria-pressed',String(selected));});}
+ function resetPanel(k){pinned=null;hovered=null;copy.scrollTop=0;panelCategory=k;displayKey='';clear.hidden=true;highlight();showSummary(k);}
+ function showSummary(k){if(pinned)return;const key='summary:'+k;if(displayKey===key)return;displayKey=key;hovered=null;highlight();const s=stats(k);copy.style.setProperty('--explore-accent',SCENARIOS[k][4]);text(copy.querySelector('.explore-kicker'),'EXPLORE · 25 DISTRICTS');text(heading,categories[k]+', 스물다섯 개의 소비 형태');text(sub,categories[k]+' / 자치구를 선택하세요');summary.hidden=false;districtPanel.hidden=true;clear.hidden=true;
+ disposeNumbers(summary);summary.innerHTML=`<details class="explore-overview"><summary>품목 전체 요약 · 25 DISTRICTS / 05 INDICATORS</summary><div class="explore-total"><strong></strong><span>다섯 기준을 모두 충족한 지역</span></div><h3>순차 검증 통과 지역</h3><ol>${s.survivors.map((n,i)=>`<li><span>${String(i+1).padStart(2,'0')} ${VERIFICATION_FIELDS[i]}</span><b>${n} / 25</b></li>`).join('')}</ol><div class="explore-facts"><p>최종 주목 지역 <b>${SCENARIOS[k][1]}</b></p><p>SEOUL AVG. <b>1.00</b></p>${[0,1].map(i=>{const m=Math.max(...s.entries.map(x=>x[1][i]));return `<p>${VERIFICATION_FIELDS[i]} 최고 <b>${s.entries.filter(x=>x[1][i]===m).map(x=>x[0]).join(' · ')} / ${number(m,k)}</b></p>`;}).join('')}</div><p class="explore-note">각 지수 > 1 통과 · 동일 값은 공동 순위<br>도형 호버: 5개 지표 · 클릭/탭: 상세 정보 고정<br>원형 영역 드래그: 품목 전환</p><details><summary>데이터 출처와 기준 기간</summary>${VERIFICATION_SOURCES.map((v,i)=>`<p>${v}<br>제공 기관: 서울시 · 기준 기간: ${i===0?'2024 (기존 출처 표기)':'자료 확인 필요'}</p>`).join('')}<p>현재 연결된 자료: 25개 구의 검증 지수. 원본 통계 파일 및 정확한 산출 과정은 확인 필요.</p></details></details>`;rolling(summary.querySelector('strong'),s.survivors[4]);}
+ function showDistrict(k,name,pin=false){if(dialog.classList.contains('is-travelling')||drag)return;if(pinned&&!pin)return;const values=SCENARIOS[k][3][name];if(!values)return;if(pin)pinned={k,name};const key=k+':'+name+':'+!!pinned;if(displayKey===key)return;displayKey=key;hovered={k,name};highlight();copy.style.setProperty('--explore-accent',SCENARIOS[k][4]);text(copy.querySelector('.explore-kicker'),'EXPLORE · 25 DISTRICTS');text(heading,categories[k]+', 스물다섯 개의 소비 형태');text(sub,categories[k]+' / '+name);summary.hidden=true;districtPanel.hidden=false;clear.hidden=!pinned;originals.hidden=!pinned;
+ const s=stats(k),met=values.filter(v=>v>1).length,failed=values.findIndex(v=>v<=1),sequential=failed<0?5:failed;
+ previewShape(k,name,values);text(copy.querySelector('.explore-count'),met+' / 5 기준 충족');
+ copy.querySelector('.explore-comparison').innerHTML=values.map((v,i)=>`<p>${VERIFICATION_FIELDS[i]} · ${change(v,k)} · ${v>1?'PASS':'FAIL'} · ${1+s.entries.filter(x=>x[1][i]>v).length}/25위</p>`).join('');
+ text(copy.querySelector('.explore-status'),`개별 충족 ${met} / 5 · 순차 통과 ${sequential} / 5 · ${failed<0?'ALL CRITERIA MET':'최초 탈락 STEP '+String(failed+1).padStart(2,'0')}`);
+ values.forEach((v,i)=>{const row=metricRows[i],rank=1+s.entries.filter(x=>x[1][i]>v).length;rolling(row.querySelector('strong'),number(v,k));rolling(row.querySelector('.metric-change'),change(v,k),'difference');text(row.querySelector('.metric-pass'),v>1?'PASS':'FAIL');text(row.querySelector('.metric-rank'),rank+' / 25위');row.querySelector('i').style.width=v/s.max*100+'%';row.querySelector('b').style.left=1/s.max*100+'%';});
+ text(copy.querySelector('.explore-scale'),`막대 공통 척도 0–${number(s.max,k)} · 현재 품목 25개 구 전체 지표 기준 · 생략 없음`);
+ const sentence=met===5?'가격과 네 가지 소비 지표가 모두 서울 평균을 초과합니다.':values[0]>1&&values[1]<=1?'가격은 서울 평균보다 높지만 총소비지수는 기준 미달입니다.':`서울 평균을 초과한 지표는 ${met}개이며, 순차 검증은 ${failed+1}번째 기준에서 종료됩니다.`;
+ text(copy.querySelector('.explore-conclusion'),`${met===5?'PASS':'FAIL'} · ${sentence}`);
+ if(pinned){originals.innerHTML='<details><summary>원본 수치 · 계산 · 출처</summary><p class="explore-note">지수는 기존 검증 데이터입니다. 원본 통계 파일이 연결되지 않아 원본값·정확한 산출식은 확인이 필요합니다. 지수에서 원본값을 역산하지 않았습니다.</p>'+VERIFICATION_FIELDS.map((label,i)=>`<details><summary>${String(i+1).padStart(2,'0')} ${label}</summary><dl>${rawFields[i].map(f=>`<dt>${f}</dt><dd>— · 자료 확인 필요${i===0?' (가격 단위 확인 필요)':''}</dd>`).join('')}<dt>최종 지수</dt><dd>${number(values[i],k)} · 무차원</dd><dt>동일 품목 순위</dt><dd>${1+s.entries.filter(x=>x[1][i]>values[i]).length} / 25위 · 동률 공동 순위</dd><dt>비교 기준</dt><dd>서울 평균 지수 1.00 · 원본 평균값 확인 필요</dd><dt>실제 적용된 산출식 / 입력값</dt><dd>자료 확인 필요 · 현재 프로젝트에는 산출된 지수만 연결됨</dd><dt>평균 대비 증감률</dt><dd>(${number(values[i],k)} − 1) × 100 = ${change(values[i],k)}</dd><dt>검증식</dt><dd>지수 > 1 → PASS · 나머지 FAIL</dd><dt>데이터셋 (기존 출처 표기)</dt><dd>${VERIFICATION_SOURCES[i].replace('SOURCE · ','')}</dd><dt>제공 기관 / 기준 기간</dt><dd>서울시 / ${i===0?'2024 (가격정보)':'자료 확인 필요'}</dd></dl></details>`).join('')+'</details>';}
+ }
+ clear.addEventListener('click',()=>resetPanel(category));
+ function bindDistrict(g,k,name){g.dataset.category=k;g.dataset.district=name;g.setAttribute('role','button');g.setAttribute('aria-label',categories[k]+' · '+name);g.querySelector('title').textContent=categories[k]+' · '+name;g.addEventListener('pointerenter',()=>showDistrict(k,name));g.addEventListener('focus',()=>showDistrict(k,name));g.addEventListener('pointerleave',()=>{if(!drag)showSummary(category);});g.addEventListener('blur',()=>{if(!drag)showSummary(category);});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();showDistrict(k,name,true);}});g.addEventListener('click',e=>{if(e.detail===0)showDistrict(k,name,true);});}
+
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let animations=[],opener=null,previousOverflow='',category=0,motionFrame=0,restoreSources=()=>{};
  function cancel(){stopWheel();cancelAnimationFrame(motionFrame);motionFrame=0;animations.forEach(a=>a.cancel());animations=[];restoreSources();restoreSources=()=>{};dialog.classList.remove('is-travelling');}
@@ -399,7 +463,7 @@ rebuild();document.querySelectorAll('.nav button').forEach((button,i)=>button.on
   const destinations=[];
   for(let layerIndex=0;layerIndex<3;layerIndex++){
   const shapes=el('g',{'data-wheel-category':layerIndex,transform:`rotate(${layerIndex*SECTOR} ${WHEEL_CX} ${WHEEL_CY})`},wheel);
-  const groups=data[layerIndex].groups;
+  const groups=data[layerIndex].groups,layerDestinations=[];
   groups.filter(g=>g.items.length===11).forEach((group,i)=>{
    const wrapper=el('g',{},shapes),g=el('g',{class:'constellation-district',tabindex:0},wrapper);
    // Keep Figma geometry and its ten small nodes in one moving group.
@@ -409,14 +473,11 @@ rebuild();document.querySelectorAll('.nav button').forEach((button,i)=>button.on
    const name=duplicate?'지역명 확인 중':raw.endsWith('구')?raw:raw+'구';
    el('title',{},g).textContent=categories[layerIndex]+' · '+name;
    g.setAttribute('aria-label',categories[layerIndex]+' · '+name);
-   const show=()=>{if(!drag)subject.textContent=categories[layerIndex]+' / '+name;};
-   g.addEventListener('pointerenter',show);g.addEventListener('focus',show);g.addEventListener('click',show);
-   g.addEventListener('pointerleave',()=>subject.textContent='서울 25개 자치구');
-   g.addEventListener('blur',()=>subject.textContent='서울 25개 자치구');
-   if(layerIndex===k)destinations.push({group,g,wrapper,name,raw});
+   const entry={group,g,wrapper,name,raw};layerDestinations.push(entry);if(layerIndex===k)destinations.push(entry);
   });
+  pairDistricts(Object.keys(SCENARIOS[layerIndex][3]).map(name=>({name})),layerDestinations).forEach(({s,d})=>bindDistrict(d.g,layerIndex,s.name));
   }
-  paintWheel();
+  resetPanel(k);paintWheel();
   if(sources&&!reduced.matches)travel(sources,destinations);
  }
  // Sample the actual visible source contour in screen coordinates, not an
@@ -465,9 +526,6 @@ rebuild();document.querySelectorAll('.nav button').forEach((button,i)=>button.on
    d.g.setAttribute('data-district',s.name);
    d.g.setAttribute('aria-label',categories[category]+' · '+s.name);
    d.g.querySelector('title').textContent=categories[category]+' · '+s.name;
-   // Labels follow the same source identity, including the uniquely matched slot.
-   const flightCategory=category;const show=()=>{if(!drag)subject.textContent=categories[flightCategory]+' / '+s.name;};
-   d.g.addEventListener('pointerenter',show);d.g.addEventListener('focus',show);d.g.addEventListener('click',show);
    return {from,to,moving,paint,nodes,nodeTracks,d,delay:i*20};
   });
   const hidden=snapshot.hidden.map(n=>[n,n.style.visibility]);hidden.forEach(([n])=>n.style.visibility='hidden');
@@ -502,8 +560,7 @@ rebuild();document.querySelectorAll('.nav button').forEach((button,i)=>button.on
  function wheelLabel(){
   category=wrapCategory(Math.round(-wheelAngle/SECTOR));
   dialog.style.setProperty('--explore-accent',colors[category]);
-  title.textContent=categories[category]+'의 소비 별자리';
-  subject.textContent='서울 25개 자치구 · 드래그하여 다른 품목 탐색';
+  if(panelCategory!==category)resetPanel(category);
   dialog.querySelectorAll('[data-explore-switch]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.exploreSwitch===category)));
   svg.querySelectorAll('[data-wheel-category]').forEach(layer=>{
    const active=+layer.dataset.wheelCategory===category;
@@ -530,7 +587,7 @@ rebuild();document.querySelectorAll('.nav button').forEach((button,i)=>button.on
   if(e.button!==0||dialog.classList.contains('is-travelling')||drag)return;
   cancelAnimationFrame(wheelFrame);wheelFrame=0;
   svg.focus({preventScroll:true});
-  drag={id:e.pointerId,last:pointerAngle(e),distance:0,x:e.clientX,y:e.clientY};
+  drag={target:e.target.closest('.constellation-district'),id:e.pointerId,last:pointerAngle(e),distance:0,x:e.clientX,y:e.clientY};
   svg.setPointerCapture(e.pointerId);svg.classList.add('is-dragging');
  });
  svg.addEventListener('pointermove',e=>{
@@ -541,7 +598,8 @@ rebuild();document.querySelectorAll('.nav button').forEach((button,i)=>button.on
  });
  function endDrag(e){
   if(!drag||drag.id!==e.pointerId)return;
-  const moved=drag.distance>5;stopWheel();
+  const moved=drag.distance>5,target=drag.target;stopWheel();
+  if(!moved&&target&&e.type==='pointerup'){showDistrict(+target.dataset.category,target.dataset.district,true);suppressClickUntil=performance.now()+350;}
   if(moved){suppressClickUntil=performance.now()+350;turnTo(Math.round(wheelAngle/SECTOR)*SECTOR);}
  }
  svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
@@ -553,7 +611,7 @@ rebuild();document.querySelectorAll('.nav button').forEach((button,i)=>button.on
  dialog.querySelector('.constellation-back').addEventListener('click',()=>dialog.close());
  dialog.addEventListener('close',()=>{cancel();document.body.style.overflow=previousOverflow;if(opener?.isConnected)opener.focus({preventScroll:true});});
  dialog.querySelectorAll('[data-explore-switch]').forEach(b=>b.addEventListener('click',()=>{selectCategory(+b.dataset.exploreSwitch);}));
- dialog.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+ dialog.addEventListener('wheel',e=>{if(!e.target.closest('.constellation-copy'))e.preventDefault();},{passive:false});
  reduced.addEventListener('change',()=>{if(reduced.matches&&dialog.open)render(category);});
  const morph=document.getElementById('morph');
  morph.addEventListener('click',e=>{const target=e.target.closest('[data-explore-category]');if(target)open(+target.dataset.exploreCategory,target);});
@@ -561,4 +619,5 @@ rebuild();document.querySelectorAll('.nav button').forEach((button,i)=>button.on
 })();
 
 </script></body></html>
+
 
