@@ -479,7 +479,20 @@ history.scrollRestoration='manual';window.scrollTo({top:0,behavior:'instant'});r
  if(pinned){originals.innerHTML='<details><summary>원본 수치 · 계산 · 출처</summary><p class="explore-note">지수는 기존 검증 데이터입니다. 원본 통계 파일이 연결되지 않아 원본값·정확한 산출식은 확인이 필요합니다. 지수에서 원본값을 역산하지 않았습니다.</p>'+VERIFICATION_FIELDS.map((label,i)=>`<details><summary>${String(i+1).padStart(2,'0')} ${label}</summary><dl>${rawFields[i].map(f=>`<dt>${f}</dt><dd>— · 자료 확인 필요${i===0?' (가격 단위 확인 필요)':''}</dd>`).join('')}<dt>최종 지수</dt><dd>${number(values[i],k)} · 무차원</dd><dt>동일 품목 순위</dt><dd>${1+s.entries.filter(x=>x[1][i]>values[i]).length} / 25위 · 동률 공동 순위</dd><dt>비교 기준</dt><dd>서울 평균 지수 1.00 · 원본 평균값 확인 필요</dd><dt>실제 적용된 산출식 / 입력값</dt><dd>자료 확인 필요 · 현재 프로젝트에는 산출된 지수만 연결됨</dd><dt>평균 대비 증감률</dt><dd>(${number(values[i],k)} − 1) × 100 = ${change(values[i],k)}</dd><dt>검증식</dt><dd>지수 > 1 → PASS · 나머지 FAIL</dd><dt>데이터셋 (기존 출처 표기)</dt><dd>${VERIFICATION_SOURCES[i].replace('SOURCE · ','')}</dd><dt>제공 기관 / 기준 기간</dt><dd>서울시 / ${i===0?'2024 (가격정보)':'자료 확인 필요'}</dd></dl></details>`).join('')+'</details>';}
  }
  clear.addEventListener('click',()=>resetPanel(category));
- function bindDistrict(g,k,name){g.dataset.category=k;g.dataset.district=name;g.setAttribute('role','button');g.setAttribute('aria-label',categories[k]+' · '+name);g.querySelector('title').textContent=categories[k]+' · '+name;g.addEventListener('pointerenter',()=>showDistrict(k,name));g.addEventListener('focus',()=>showDistrict(k,name));g.addEventListener('pointerleave',()=>{if(!drag)showSummary(category);});g.addEventListener('blur',()=>{if(!drag)showSummary(category);});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();showDistrict(k,name,true);}});g.addEventListener('click',e=>{if(e.detail===0)showDistrict(k,name,true);});}
+ function addDistrictName(g,name){
+ const path=g.querySelector('path');if(!path)return;
+ const box=path.getBBox(),matrix=path.transform.baseVal.consolidate()?.matrix;if(!matrix)return;
+ const corners=[[box.x,box.y],[box.x+box.width,box.y],[box.x+box.width,box.y+box.height],[box.x,box.y+box.height]].map(([x,y])=>new DOMPoint(x,y).matrixTransform(matrix));
+ const cx=corners.reduce((n,p)=>n+p.x,0)/4,cy=corners.reduce((n,p)=>n+p.y,0)/4;
+ let angle=Math.atan2(cy-WHEEL_CY,cx-WHEEL_CX);
+ if(angle>Math.PI/2)angle-=Math.PI;if(angle< -Math.PI/2)angle+=Math.PI;
+ const nx=-Math.sin(angle),ny=Math.cos(angle);
+ const bottom=Math.max(...corners.map(p=>(p.x-cx)*nx+(p.y-cy)*ny));
+ const x=cx+nx*(bottom+16),y=cy+ny*(bottom+16);
+ const label=el('text',{class:'constellation-district-name',x,y,transform:'rotate('+(angle*180/Math.PI)+' '+x+' '+y+')','text-anchor':'middle','dominant-baseline':'hanging','font-size':14,fill:'#ddd','fill-opacity':.85,'pointer-events':'none'},g);
+ label.textContent=name;
+}
+function bindDistrict(g,k,name){addDistrictName(g,name);g.dataset.category=k;g.dataset.district=name;g.setAttribute('role','button');g.setAttribute('aria-label',categories[k]+' · '+name);g.querySelector('title').textContent=categories[k]+' · '+name;g.addEventListener('pointerenter',()=>showDistrict(k,name));g.addEventListener('focus',()=>showDistrict(k,name));g.addEventListener('pointerleave',()=>{if(!drag)showSummary(category);});g.addEventListener('blur',()=>{if(!drag)showSummary(category);});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();showDistrict(k,name,true);}});g.addEventListener('click',e=>{if(e.detail===0)showDistrict(k,name,true);});}
 
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let animations=[],opener=null,previousOverflow='',category=0,motionFrame=0,restoreSources=()=>{};
