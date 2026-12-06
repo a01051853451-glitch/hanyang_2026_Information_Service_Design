@@ -145,7 +145,7 @@ function profilePath(points,blend=1){
 
 // Scroll only through active animation ranges; omit completed-state holds.
 const STORY_END=14.6+4.5+3.2+25/2.6;
-const SCENE_TIMES=[2.1,4.3,5.1,7.3,8.1,10.3,11.1,13.3,14.1,15.7,19.1,STORY_END];
+const SCENE_TIMES=[-1.8,0,2.1,4.3,5.1,7.3,8.1,10.3,11.1,13.3,14.1,15.7,19.1,STORY_END];
 let storyFrame=null;
 function setStoryFrame(time,y,moving=false){storyFrame={time,y,moving};target=time;if(!raf)raf=requestAnimationFrame(update);}
 const STORY_RANGES=[[-1.8,2.1],[3,5.1],[6,8.1],[9,11.1],[12,14.1],[14.6,STORY_END]];
@@ -373,10 +373,10 @@ function move(i){
  const start=scrollY,end=points[i],from=nearest(start);index=i;report();
  if(Math.abs(end-start)<1){if(i>=3)setStoryFrame(sceneTimes[i-3],end);return;}
  busy=true;
- const verification=from>=3&&i>=3&&from<=11&&i<=11;
+ const verification=from>=5&&i>=5&&from<=13&&i<=13;
  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:
  verification?Math.abs(end-start)/innerHeight*1200:
- (Math.max(from,i)===14?6000:Math.max(from,i)===13?3200:1800);
+ (Math.max(from,i)===16?6000:Math.max(from,i)===15?3200:1800);
  const clock=returnRotationClock(start,end,duration),t0=performance.now();
  function frame(now){
   const elapsed=now-t0,e=duration?clock.progress(elapsed):1;
@@ -398,7 +398,7 @@ addEventListener('touchmove',e=>{if(touchY===null||e.touches.length!==1||editabl
 addEventListener('touchend',()=>touchY=null,{passive:true});
 addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{cancelAnimationFrame(raf);busy=false;const destination=index;rebuild();index=destination;if(index>=3)setStoryFrame(sceneTimes[index-3],points[index]);else storyFrame=null;window.scrollTo({top:points[index],behavior:'instant'});report()},150)});
 addEventListener('scroll',()=>{if(!busy){index=nearest(scrollY);report()}},{passive:true});
-history.scrollRestoration='manual';window.scrollTo({top:0,behavior:'instant'});rebuild();document.querySelectorAll('.nav button').forEach((button,i)=>button.onclick=()=>move(i===0?3:2+i*2));
+history.scrollRestoration='manual';window.scrollTo({top:0,behavior:'instant'});rebuild();document.querySelectorAll('.nav button').forEach((button,i)=>button.onclick=()=>move(i===0?5:4+i*2));
 })();</script><style>.constellation-copy{top:13%;bottom:15%;width:29%;overflow:auto;overscroll-behavior:contain;pointer-events:auto;padding-right:14px;scrollbar-width:thin;text-align:left;box-sizing:border-box}
 .constellation-copy [hidden]{display:none!important}.constellation-copy h2{font-size:clamp(23px,2.3vw,36px);margin:12px 0}.constellation-copy p{font-size:12px;line-height:1.65;margin:12px 0}.constellation-copy h3{font-size:12px;font-weight:500;margin:24px 0 12px}.constellation-copy small{font-size:10px;color:#aaa}.constellation-copy strong,.constellation-copy b{font-weight:500}.constellation-copy .constellation-subject{font-size:12px;color:#bbb;margin:0 0 20px}.explore-total{display:flex;align-items:baseline;gap:12px}.explore-total strong{font-size:48px;color:var(--explore-accent)}.explore-total span{font-size:11px}.explore-summary ol{padding:0;list-style:none}.explore-summary li{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:9px 0;border-bottom:1px solid #ffffff15}.explore-facts p{display:flex;justify-content:space-between;gap:10px}.explore-facts b{text-align:right;color:var(--explore-accent)}.constellation-copy details{font-size:11px;line-height:1.7;margin:12px 0;border-top:1px solid #ffffff20;padding-top:10px}.constellation-copy summary{cursor:pointer}.explore-metric{padding:14px 0;border-bottom:1px solid #ffffff18}.explore-metric header{display:flex;justify-content:space-between;gap:8px;font-size:11px}.metric-pass{color:var(--explore-accent)}.metric-numbers{display:flex;align-items:baseline;gap:12px;margin:8px 0;font-variant-numeric:tabular-nums}.metric-numbers strong{font-size:24px;color:var(--explore-accent)}.metric-change{font-size:13px;white-space:nowrap}.metric-rank{margin-left:auto;font-size:10px;color:#aaa}.metric-bar{height:2px;background:#ffffff15;position:relative;margin:12px 0 7px}.metric-bar i{display:block;height:100%;background:var(--explore-accent)}.metric-bar b{position:absolute;top:-3px;width:1px;height:8px;background:#ddd}.constellation-copy .explore-scale,.constellation-copy .explore-note{font-size:10px;color:#999}.explore-clear{background:none;border:1px solid #ffffff35;color:#ddd;padding:7px 10px;font:inherit;font-size:11px;cursor:pointer;margin-bottom:12px}.explore-originals dl{margin:12px 0}.explore-originals dt{color:#aaa;margin-top:12px}.explore-originals dd{margin:3px 0}.constellation-district.is-selected>path{stroke:var(--explore-accent);stroke-opacity:1;stroke-width:2;filter:brightness(1.3)}.constellation-copy .vp-roll{display:inline-flex;justify-content:flex-start;gap:0;width:auto;min-width:0}.constellation-copy .vp-slot{flex:none}.constellation-copy .vp-mark{flex:none}.constellation-copy .explore-status{font-size:11px}.constellation-copy .explore-conclusion{color:var(--explore-accent);font-size:12px}
 @media(max-width:700px){.constellation-copy{top:12%;bottom:auto;height:23%;width:88%;padding-right:12px}.constellation-copy h2{font-size:24px}.explore-total strong{font-size:32px}.metric-numbers strong{font-size:20px}}
