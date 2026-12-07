@@ -21,6 +21,16 @@
 
 .verification-panel{position:absolute;left:3.5%;top:18%;width:13.5%;text-align:left;color:#ddd;font-variant-numeric:tabular-nums;z-index:2}
 .verification-panel[hidden]{display:none}
+.verification-progress{position:absolute;left:3.5%;top:6%;width:13.5%;z-index:2;pointer-events:none}
+.verification-progress[hidden]{display:none}
+.verification-progress svg{width:100%;height:auto;overflow:visible}
+.verification-progress line{stroke:#999;stroke-width:1}
+.verification-progress circle{fill:#333;stroke:#999;stroke-width:1}
+.verification-progress .is-filled{stroke:var(--progress-accent)}
+.verification-progress circle.is-filled{fill:var(--progress-accent);fill-opacity:.45}
+@media(max-width:900px) and (min-width:651px){.verification-progress{left:2%;width:15%}}
+@media(max-width:650px){.verification-progress{left:4%;top:32%;width:40%;max-width:230px}}
+@media(max-height:500px) and (min-width:651px){.verification-progress{top:2%}}
 .vp-step,.verification-panel dt{font-size:clamp(8px,.65cqw,12px);letter-spacing:.08em;color:#a9a9a9;line-height:1.5}
 .verification-panel h2{font-size:clamp(11px,.95cqw,18px);font-weight:500;line-height:1.5;margin:12px 0 8px;word-break:keep-all}
 .vp-subject{font-size:clamp(10px,.8cqw,15px);line-height:1.5}
@@ -258,6 +268,14 @@ if(yellowCount>=24.99&&pos===target){
 const VERIFICATION_FIELDS=['가격지수','총소비지수','유동인구 보정 소비지수','소득보정 소비지수','점포당 매출지수'];
 const VERIFICATION_SOURCES=["SOURCE · 서울시 생필품·농수축산물 가격정보 (2024)","SOURCE · 서울시 상권분석서비스 추정매출","SOURCE · 서울시 길단위 유동인구 / 상권분석 추정매출","SOURCE · 자치구별 평균소득월액 / 상권분석 추정매출","SOURCE · 서울시 상권분석서비스 추정매출 / 점포 수"];
 const verificationPanel=document.querySelector('.verification-panel');
+const verificationProgress=document.createElement('div');
+verificationProgress.className='verification-progress';
+verificationProgress.hidden=true;
+verificationProgress.setAttribute('role','img');
+verificationProgress.innerHTML='<svg viewBox="0 0 250 24" aria-hidden="true">'+
+ Array.from({length:4},(_,i)=>`<line x1="${12+i*56.5}" y1="12" x2="${12+(i+1)*56.5}" y2="12"/>`).join('')+
+ Array.from({length:5},(_,i)=>`<circle cx="${12+i*56.5}" cy="12" r="9"/>`).join('')+'</svg>';
+verificationPanel.before(verificationProgress);
 let panelKey='';
 function verificationDetails(stage){
  const current=scenario(),value=current[3][current[1]][stage],digits=current[2],average=1;
@@ -335,10 +353,15 @@ function updateVerificationPanel(time,state=verificationState(time)){
  const visible=time>=0&&time<=14.6;
  const entering=verificationPanel.hidden;
  verificationPanel.hidden=!visible;
+ verificationProgress.hidden=!visible;
  if(!visible){if(panelKey)settlePanelMotion();panelKey='';return}
  const stage=state.stage,key=CATEGORY_INDEX+':'+stage;
  if(key===panelKey)return;panelKey=key;
  const info=verificationDetails(stage);
+ verificationProgress.style.setProperty('--progress-accent',info.accent);
+ verificationProgress.setAttribute('aria-label',`검증 ${stage+1} / 5단계: ${info.label}`);
+ verificationProgress.querySelectorAll('circle').forEach((circle,i)=>circle.classList.toggle('is-filled',i<=stage));
+ verificationProgress.querySelectorAll('line').forEach((line,i)=>line.classList.toggle('is-filled',i<stage));
  for(const [field,value] of Object.entries({step:String(stage+1).padStart(2,'0')+' / 05 · VERIFICATION',title:info.label,subject:info.subject,index:info.index,average:info.average,difference:info.difference,result:info.result,source:VERIFICATION_SOURCES[stage]})){
  const element=verificationPanel.querySelector('.vp-'+field);
  if(['step','index','average','difference'].includes(field))rollPanelNumber(element,value,field,entering);
