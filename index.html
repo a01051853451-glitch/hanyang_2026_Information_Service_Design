@@ -768,7 +768,88 @@ function bindDistrict(g,k,name){addDistrictName(g,name);g.dataset.category=k;g.d
  morph.addEventListener('keydown',e=>{const target=e.target.closest('[data-explore-category]');if(target&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(+target.dataset.exploreCategory,target);}});
 })();
 
-</script></body></html>
+</script>
+<style>
+/* The final reading view owns its scroll; the story timeline remains unchanged. */
+.constellation-dialog .data-summary-link{position:absolute;right:5.5%;bottom:6%;display:flex;align-items:center;gap:22px;border:0;border-radius:0;padding:12px 0;color:#ddd;font-size:15px;z-index:4}
+.data-summary-link svg{width:30px;height:18px;overflow:visible}
+.constellation-dialog .data-summary-link:hover{color:#fff}
+.constellation-dialog.is-travelling .data-summary-link{visibility:hidden}
+.data-summary-dialog{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border:0;padding:0;background:#333;color:#ddd;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-behavior:auto;font-family:Arial,'Apple SD Gothic Neo',sans-serif}
+.data-summary-dialog::backdrop{background:#333}
+.data-summary-sheet{max-width:1920px;margin:0 auto;padding:clamp(44px,3.8vw,73px) clamp(24px,3.7vw,71px) clamp(64px,6.5vw,125px)}
+.data-summary-dialog .summary-back{position:absolute;right:3.7%;top:24px;display:block;margin:0;background:none;color:#bbb;border:0;padding:8px 0;cursor:pointer;font:inherit;font-size:14px}
+.data-summary-dialog button:hover{color:white}
+.data-summary-dialog button:focus-visible{outline:1px solid #aaa;outline-offset:5px}
+.data-summary-dialog .summary-kicker{font-size:clamp(13px,1.042vw,20px);color:#bbb;margin:0 0 clamp(16px,1.3vw,25px)}
+.data-summary-dialog h2{font-size:clamp(26px,2.083vw,40px);line-height:1.2;font-weight:600;letter-spacing:-.035em;margin:0 0 clamp(22px,1.8vw,35px);color:#f2f2f2}
+.data-summary-dialog .summary-intro{font-size:clamp(15px,1.25vw,24px);line-height:1.5;margin:0 0 10px;color:#ccc}
+.summary-chart-card{width:min(100%,59.2vw);margin:0 0 20px 0;padding:clamp(18px,1.46vw,28px);border-radius:22px;background:#3b3b3b}
+.data-summary-dialog h3{font-size:clamp(18px,1.458vw,28px);line-height:1.3;font-weight:600;margin:0;color:#eee}
+.summary-chart-heading{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.summary-chart-heading span{font-size:clamp(11px,.885vw,17px);color:#ccc}
+.summary-legend{display:flex;gap:18px;margin:14px 0 8px;font-size:clamp(12px,.885vw,17px);color:#ccc}
+.summary-legend span{display:flex;align-items:center;gap:7px}.summary-legend i{width:7px;height:7px;border-radius:50%;background:var(--series)}
+.summary-chart-scroll{overflow-x:auto}.summary-chart-hint{display:none}.summary-chart{display:block;width:100%;height:auto;aspect-ratio:1080/500;overflow:visible}
+.data-summary-dialog .summary-note{font-size:clamp(13px,1.146vw,22px);line-height:1.6;color:#bbb;margin:0 0 clamp(32px,2.6vw,50px)}
+.summary-sources{width:min(100%,80vw);padding:clamp(18px,1.46vw,28px);border-radius:22px;background:#3b3b3b}
+.summary-source-rows{margin-top:clamp(24px,2.6vw,50px)}
+.summary-source-row{display:grid;grid-template-columns:1.5fr 80px 1.4fr;align-items:center;gap:14px;min-height:63px;font-size:clamp(13px,1.146vw,22px)}
+.summary-source-info{display:grid;grid-template-columns:.9fr 1.1fr;gap:18px;align-items:center;border-top:1px solid #ffffff20;min-height:63px}
+.summary-source-info h4{margin:0;font-size:clamp(14px,1.198vw,23px);font-weight:400;color:#eee}
+.summary-source-info p{margin:0;font-size:clamp(12px,1.042vw,20px);line-height:1.45;color:#ccc}
+.summary-source-arrow{width:100%;height:16px;color:#888}
+.summary-formula{padding:10px 16px;background:#494949;border-radius:6px;line-height:1.4;color:#ddd}
+.data-summary-dialog .summary-income-note{font-size:clamp(12px,.9375vw,18px);color:#bbb;margin:14px 0 0;line-height:1.5}
+.summary-divider{width:min(100%,79vw);border:0;border-top:1px solid #ffffff30;margin:clamp(32px,2.6vw,50px) 0 clamp(42px,3.65vw,70px)}
+.summary-limitations{max-width:min(100%,61vw);font-size:clamp(14px,1.146vw,22px);line-height:1.59;color:#aaa}
+.summary-limitations section{margin-bottom:clamp(28px,2.55vw,49px)}
+.summary-limitations h3{font:inherit;font-weight:600;color:#aaa;margin:0 0 3px}.summary-limitations h3::before{content:'•';margin-right:12px}
+.summary-limitations p{font:inherit;color:inherit;margin:0}.summary-limitations strong{font-weight:600;color:#bbb}
+.data-summary-dialog .summary-return{display:inline-flex;align-items:center;gap:18px;border:0;border-bottom:1px solid #777;background:none;border-radius:0;padding:14px 0;margin-top:38px;color:#ccc;font:inherit;cursor:pointer}
+@media(max-width:800px){.constellation-dialog .data-summary-link{right:6%;bottom:4%;gap:10px;font-size:12px}.data-summary-link svg{width:22px}.summary-chart-card,.summary-sources{width:100%;border-radius:14px}.summary-chart{min-width:590px}.data-summary-dialog .summary-chart-hint{display:block;font-size:11px;color:#aaa;margin:8px 0 0}.summary-source-row{grid-template-columns:1fr;gap:8px;padding:14px 0}.summary-source-info{grid-template-columns:1fr 1.7fr;min-height:45px}.summary-source-arrow{display:none}.summary-formula{font-size:13px}.summary-limitations{max-width:100%}.summary-divider{width:100%}.summary-back{margin-bottom:26px}.data-summary-dialog .summary-intro{margin-bottom:20px}}
+</style>
+<dialog id="data-summary-dialog" class="data-summary-dialog" aria-labelledby="data-summary-title">
+<article class="data-summary-sheet">
+<button type="button" class="summary-back" data-summary-close autofocus>← 개별 도형 탐색으로 돌아가기</button>
+<header><p class="summary-kicker">분석 결과와 근거</p><h2 id="data-summary-title">데이터 및 방법론</h2><p class="summary-intro">서울 25개 자치구의 육류·청과·미곡을 다섯 가지 지표로 비교했습니다.</p></header>
+<figure class="summary-chart-card" aria-labelledby="summary-chart-title"><div class="summary-chart-heading"><h3 id="summary-chart-title">단계별 검증 결과</h3><span>자치구 수</span></div><div class="summary-legend" aria-label="품목 범례"><span><i style="--series:#ff59dc"></i>육류</span><span><i style="--series:#61f5ef"></i>청과</span><span><i style="--series:#ffd447"></i>미곡</span></div><div class="summary-chart-scroll"><svg class="summary-chart" viewBox="0 0 1080 500" role="img" aria-labelledby="summary-chart-title summary-chart-description"><desc id="summary-chart-description"></desc></svg></div><p class="summary-chart-hint">그래프를 좌우로 밀어 다섯 단계를 확인하세요.</p></figure>
+<p class="summary-note">각 수치는 해당 단계까지의 모든 기준을 순차적으로 충족한 자치구의 개수를 의미합니다.</p>
+<section class="summary-sources" aria-labelledby="summary-sources-title"><h3 id="summary-sources-title">사용 데이터와 출처</h3><div class="summary-source-rows"></div></section>
+<p class="summary-income-note">소득지수 = 자치구 평균소득월액 ÷ 서울 평균소득월액</p>
+<hr class="summary-divider">
+<div class="summary-limitations">
+<section><h3>상대지수와 실제 소비량의 차이</h3><p>본 프로젝트에 사용된 지표는 실제 구매량이나 매출액을 직접 나타내는 절대적인 수치가 아닙니다. 가격과 추정매출을 기준으로 각종 변수를 고려하여 산출한 상대적인 값입니다.<br>예를 들어 유동인구 보정 소비지수가 11.92라고 해서 해당 지역에서 육류를 11.92배 더 많이 구매했거나 구매자 수가 11.92배 많았다는 의미는 아닙니다.</p></section>
+<section><h3>추정매출과 실제 구매행동의 차이</h3><p>상권분석서비스의 추정매출은 실제 개별 소비자의 구매 내역을 직접 조사한 자료가 아닙니다. 또한 추정매출은 판매 수량이나 구매자 수와 구분해야 합니다.</p></section>
+<section><h3>비교 자료의 범위</h3><p>가격 자료의 개별 품목과 상권분석서비스의 업종별 추정매출은 완전히 동일한 상품 집합을 의미하지 않을 수 있습니다. 따라서 본 프로젝트의 분석 결과는 품목별 실제 구매행동에 대한 직접적인 측정보다는 지역별 가격 및 관련 소비 규모의 상대적 관계를 탐색한 결과로 해석해야 합니다.</p></section>
+<section><h3>소비 원인에 대한 해석</h3><p>분석을 통해 가격이 높으면서 관련 소비지표도 높게 나타나는 지역을 확인할 수 있지만, 소비자가 높은 가격을 의식적으로 감수했는지 또는 특정 지역을 선택한 이유까지 직접 설명할 수는 없습니다.</p></section>
+<p>따라서 본 프로젝트는 소비자의 지출 동기를 증명하는 연구가 아니라, <strong>가격과 소비 사이의 관계를 여러 조건에서 비교하고 지역별 차이를 발견하기 위한 데이터 시각화 프로젝트</strong>입니다.</p>
+<button class="summary-return" type="button" data-summary-close>← 개별 도형 탐색으로 돌아가기</button>
+</div>
+</article></dialog>
+<script>(()=>{
+ const summary=document.getElementById('data-summary-dialog'),explore=document.getElementById('constellation-dialog');
+ const trigger=document.createElement('button');trigger.type='button';trigger.className='data-summary-link';trigger.setAttribute('aria-controls',summary.id);trigger.setAttribute('aria-haspopup','dialog');
+ trigger.innerHTML='데이터 서머리 <svg viewBox="0 0 32 18" aria-hidden="true"><path d="M1 9H30M22 1L30 9L22 17" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';explore.append(trigger);
+ trigger.addEventListener('click',()=>{if(summary.open)return;summary.showModal();summary.scrollTop=0;});
+ summary.querySelectorAll('[data-summary-close]').forEach(b=>b.addEventListener('click',()=>summary.close()));
+ summary.addEventListener('close',()=>{if(explore.open)trigger.focus({preventScroll:true});});
+ // Native dialog scrolling is exempt from the existing story's wheel/touch snap controller.
+ const labels=['가격지수','총소비지수','유동인구 보정','소득 보정','점포당 매출'];
+ const series=SCENARIOS.map(s=>({name:s[0],counts:labels.map((_,i)=>Object.values(s[3]).filter(v=>v.slice(0,i+1).every(n=>n>1)).length)}));
+ const colors=['#ff59dc','#61f5ef','#ffd447'],svg=summary.querySelector('.summary-chart');
+ function node(tag,attrs,text){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;svg.append(e);return e;}
+ const x=i=>130+i*223,y=n=>420-n*20;
+ for(let n=0;n<=20;n+=5){node('line',{x1:70,x2:1070,y1:y(n),y2:y(n),stroke:'#777','stroke-opacity':.5,'stroke-dasharray':'4 5'});node('text',{x:52,y:y(n)+6,fill:'#ccc','font-size':17,'text-anchor':'end'},n);}
+ labels.forEach((label,i)=>{node('text',{x:x(i),y:458,fill:'#eee','font-size':20,'text-anchor':'middle'},label);node('text',{x:x(i),y:486,fill:'#aaa','font-size':17,'text-anchor':'middle'},'합계 '+series.reduce((a,s)=>a+s.counts[i],0)+'개');});
+ series.forEach((s,k)=>{node('polyline',{points:s.counts.map((n,i)=>x(i)+','+y(n)).join(' '),fill:'none',stroke:colors[k],'stroke-width':2.4});s.counts.forEach((n,i)=>{node('circle',{cx:x(i),cy:y(n),r:6,fill:colors[k]});const dx=i===0?-22:k===0?-22:k===1?22:0,dy=i===0?7:k===0?12:k===1?12:-14;node('text',{x:x(i)+dx,y:y(n)+dy,fill:colors[k],'font-size':17,'font-weight':600,'text-anchor':i===0?'end':'middle'},n);});});
+ summary.querySelector('desc').textContent=series.map(s=>s.name+': '+s.counts.map((n,i)=>labels[i]+' '+n+'개').join(', ')).join('. ');
+ const sources=['서울시 생필품·농수축산물 가격정보 (2024)','서울시 상권분석서비스','서울시 길단위 유동인구','자치구별 평균소득월액 자료','서울시 상권분석서비스'];
+ const formulas=['자치구 평균가격 ÷ 서울 평균가격','자치구 추정매출 ÷ 자치구 평균 추정매출','(추정매출 ÷ 유동인구) ÷ 서울 평균값','유동인구 보정 소비지수 ÷ 소득지수','(추정매출 ÷ 점포 수) ÷ 서울 평균 점포당 매출'];
+ summary.querySelector('.summary-source-rows').innerHTML=labels.map((label,i)=>`<div class="summary-source-row"><div class="summary-source-info"><h4>${label}</h4><p>${sources[i]}</p></div><svg class="summary-source-arrow" viewBox="0 0 80 16" aria-hidden="true"><path d="M3 8H74" stroke="currentColor"/><circle cx="74" cy="8" r="2.5" fill="currentColor"/></svg><div class="summary-formula">${formulas[i]}</div></div>`).join('');
+})();</script>
+
+</body></html>
 
 
 <style>
