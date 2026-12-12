@@ -490,7 +490,15 @@ document.querySelectorAll('.nav button').forEach((button,i)=>button.onclick=()=>
 .constellation-copy .explore-analysis,.constellation-copy .explore-originals,.constellation-copy .explore-overview{margin:20px auto 0;width:80%;color:#aaa}
 .constellation-copy .explore-originals>details{margin:0}
 .constellation-copy .explore-clear{font-size:10px;padding:3px 0;border:0;color:#aaa;margin:0 0 10px;display:block}
-.constellation-district>path{opacity:0!important;pointer-events:all;transition:opacity .18s ease-out}
+.constellation-district>path{opacity:0!important;pointer-events:all}
+@media(prefers-reduced-motion:no-preference){
+ .constellation-district:is(.is-previewed,.is-selected)>path{
+  stroke-dasharray:1 1;
+  animation:district-trace 420ms linear, district-fill 200ms ease-out 420ms backwards;
+ }
+ @keyframes district-trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+ @keyframes district-fill{from{fill-opacity:0}}
+}
 .constellation-district.is-previewed>path,.constellation-district.is-selected>path{opacity:1!important;stroke:#ddd;stroke-width:.7;filter:none}
 .constellation-district>ellipse{pointer-events:none}
 .constellation-district.is-selected>path{stroke:var(--explore-accent)}
@@ -617,6 +625,7 @@ function bindDistrict(g,k,name){addDistrictName(g,name);g.dataset.category=k;g.d
    const wrapper=el('g',{},shapes),g=el('g',{class:'constellation-district',tabindex:0},wrapper);
    // Keep Figma geometry and its ten small nodes in one moving group.
    group.items.forEach(item=>drawItem(item,g));
+   g.querySelector('path').setAttribute('pathLength','1');
    const raw=group.name.replace(/ · 도형＋노드| 육류/g,'');
    const duplicate=groups.filter(x=>x.name===group.name).length>1;
    const name=duplicate?'지역명 확인 중':raw.endsWith('구')?raw:raw+'구';
