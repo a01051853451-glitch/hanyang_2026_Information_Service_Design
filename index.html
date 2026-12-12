@@ -542,7 +542,12 @@ function returnRotationClock(start,end,baseDuration){return {duration:baseDurati
 function move(i){
  if(busy)return;
  i=Math.max(0,Math.min(points.length-1,i));
- const start=scrollY,end=points[i],from=nearest(start);index=i;report();
+ const start=scrollY,from=nearest(start);
+ // On the way down, page 16 is a continuous keyframe, not a second gesture.
+ const ending=from===14&&(i===15||i===16);
+ if(ending)i=16;
+ const end=points[i];
+ index=i;if(!ending)report();
  if(Math.abs(end-start)<1){if(i>=3)setStoryFrame(sceneTimes[i-3],end);return;}
  // Only the copy changes within the intro. CSS handles that transition.
  if(from<3&&i<3&&scrollY<=points[2]+1){
@@ -553,17 +558,28 @@ function move(i){
  busy=true;
  const entrance=Math.max(from,i)===3;
  const verification=from>=5&&i>=5&&from<=13&&i<=13;
+ const shapeMs=3200,stackMs=6000;
  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:
+ ending?shapeMs+stackMs:
  entrance?420:Math.max(from,i)===4?600:
  Math.max(from,i)===5&&Math.min(from,i)===4?PRICE_TURN_MS:
  verification?Math.abs(end-start)/innerHeight*1200:
- (Math.max(from,i)===16?6000:Math.max(from,i)===15?3200:1800);
+ (Math.max(from,i)===16?stackMs:Math.max(from,i)===15?shapeMs:1800);
  const clock=returnRotationClock(start,end,duration),t0=performance.now();
+ const origin=document.querySelector('.story').offsetTop;
+ let displayPage=i;
+ function endingFrame(elapsed){
+  const shaping=elapsed<shapeMs;
+  const page=shaping?15:16;
+  if(displayPage!==page){displayPage=page;status.textContent=String(page+1)+' / '+points.length;}
+  return shaping?start+(points[15]-start)*Math.max(0,elapsed)/shapeMs:
+   points[15]+(end-points[15])*(elapsed-shapeMs)/stackMs;
+ }
  function frame(now){
   const elapsed=(Math.max(from,i)<=4?performance.now():now)-t0,progress=duration?clock.progress(elapsed):1;
   const e=entrance?1-(1-progress)**3:progress;
-  const y=e===1?end:start+(end-start)*e;
-  const time=e===1&&i>=3?sceneTimes[i-3]:storyTime((y-document.querySelector('.story').offsetTop)/innerHeight);
+  const y=e===1?end:ending?endingFrame(elapsed):start+(end-start)*e;
+  const time=e===1&&i>=3?sceneTimes[i-3]:storyTime((y-origin)/innerHeight);
   setStoryFrame(time,y,e<1);
   window.scrollTo({top:y,behavior:'instant'});
   if(elapsed<duration)raf=requestAnimationFrame(frame);
